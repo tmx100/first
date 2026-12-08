@@ -1,0 +1,64 @@
+name: 配置校验
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-config:
+    name: 校验仓库配置文件
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 检查必需文件
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            README.md
+            .gitignore
+            .github/PULL_REQUEST_TEMPLATE.md
+            .github/ISSUE_TEMPLATE/bug_report.md
+            .github/ISSUE_TEMPLATE/feature_request.md
+            .github/ISSUE_TEMPLATE/config.yml
+            .github/workflows/config-check.yml
+            .github/workflows/ci.yml
+          )
+          missing=0
+          for file in "${required[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::缺少必需文件: $file"
+              missing=1
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            exit 1
+          fi
+          echo "所有必需配置文件均存在。"
+
+      - name: 校验 YAML 语法
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import glob
+          import sys
+          import yaml
+
+          files = glob.glob(".github/**/*.yml", recursive=True)
+          if not files:
+              print("未找到 YAML 配置文件。")
+              sys.exit(1)
+          for path in files:
+              with open(path, encoding="utf-8") as f:
+                  yaml.safe_load(f)
+              print(f"YAML 语法通过: {path}")
+          PY
