@@ -24,6 +24,8 @@ jobs:
           required=(
             README.md
             .gitignore
+            ProjectSettings/ProjectVersion.txt
+            Packages/manifest.json
             .github/PULL_REQUEST_TEMPLATE.md
             .github/ISSUE_TEMPLATE/bug_report.md
             .github/ISSUE_TEMPLATE/feature_request.md
@@ -38,10 +40,14 @@ jobs:
               missing=1
             fi
           done
+          if [[ ! -d Assets ]]; then
+            echo "::error::缺少 Assets 目录"
+            missing=1
+          fi
           if [[ "$missing" -ne 0 ]]; then
             exit 1
           fi
-          echo "所有必需配置文件均存在。"
+          echo "Unity 项目与协作配置文件齐全。"
 
       - name: 校验 YAML 语法
         shell: bash

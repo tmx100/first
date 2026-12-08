@@ -1,35 +1,50 @@
-# first
+# VRMax
 
-一个用于记录想法与练习协作的轻量仓库。仓库地址：<https://github.com/tmx100/first>
+基于 Unity / 团结引擎的 VR 项目，使用 URP、XR Interaction Toolkit、OpenXR 与 PICO XR SDK，主要面向 PICO 一体机与 PC VR。
 
-当前内容：`second` 与 `txt` 是两个笔记文件；本 README 说明项目与协作方式。
+仓库地址：<https://github.com/tmx100/first>
 
-> 默认分支：`main`；另有试验分支 `jin`。
+> 编辑器版本：**2022.3.62t15**（团结引擎 1.10.3），见 `ProjectSettings/ProjectVersion.txt`。
 
 ---
 
-## 本地使用
+## 环境要求
+
+- Unity Hub + 编辑器 2022.3.62t15（或团结引擎 1.10.3）
+- Git（资源较多，建议安装 Git LFS 以便后续接入大文件）
+- 目标平台 SDK：PICO Unity Integration SDK、PICO Live Preview、OpenXR
+
+## 打开项目
 
 ```bash
-git clone https://github.com/tmx100/first.git
+git clone git@github.com:tmx100/first.git
 cd first
 ```
 
-查看已有内容：
+用 Unity Hub 的「添加」选择仓库根目录，编辑器版本按 `ProjectSettings/ProjectVersion.txt` 安装即可。首次打开会按 `Packages/manifest.json` 解析依赖。
 
-```bash
-cat README.md
-cat second
-cat txt
-```
+## ⚠️ 本地包依赖（重要）
 
-如果本地目录已存在但尚未关联本仓库：
+`Packages/manifest.json` 目前包含三个 `file:` 形式的绝对路径引用，只在原开发机上有效：
 
-```bash
-git init
-git remote add origin https://github.com/tmx100/first.git
-git pull origin main
-```
+| 包 | 本机路径 |
+|---|---|
+| `com.coplaydev.unity-mcp` | `F:/tmx-downloads/unity/unity-mcp-beta/MCPForUnity` |
+| `com.unity.pico.livepreview` | `F:/tmx-downloads/unity/Unity Live Preview Plugin-1.0.5-20250211` |
+| `com.unity.xr.picoxr` | `F:/tmx-downloads/unity/PICO-Unity-Integration-SDK-release_2.5.0` |
+
+其他机器打开项目前，需要把这些路径改成自己的本地路径，或改用对应的包版本。**请不要把新的本机绝对路径提交进仓库。** CI 会对此给出警告。
+
+## 目录约定
+
+| 路径 | 说明 |
+|---|---|
+| `Assets/` | 场景、脚本、材质、资源及对应的 `.meta` 文件（**必须一起提交**） |
+| `ProjectSettings/` | 项目设置（含编辑器版本） |
+| `Packages/manifest.json` | 包依赖清单 |
+| `Library/`、`Temp/`、`Logs/`、`UserSettings/`、`Build(s)/` | 本地生成物，已被 `.gitignore` 排除 |
+
+移动或重命名资源请在 Unity 编辑器内操作，确保 `.meta` 文件同步更新。
 
 ---
 
@@ -37,40 +52,29 @@ git pull origin main
 
 ### 分支策略
 
-- `main`：默认分支，保持随时可用；不要直接在上面积累零散提交。
-- `jin`：现有试验分支，可用于尝试性改动。
-- 新分支按用途命名：`feat/<主题>`、`fix/<问题>`、`docs/<主题>`、`chore/<主题>`。
-- 命名使用小写英文与连字符，例如 `feat/readme-collab`。
+- `main`：默认分支，保持可直接打开运行的状态，不直接堆积零散提交。
+- 功能/修复分支：`feat/<主题>`、`fix/<问题>`、`docs/<主题>`、`chore/<主题>`。
+- 命名使用小写英文与连字符，例如 `feat/xr-interaction`。
 
 ### 提交信息规范
 
-采用 Conventional Commits，常用前缀：
+采用 Conventional Commits：`feat:`（新功能）、`fix:`（修复）、`docs:`（文档）、`chore:`（维护）、`ci:`（工作流）、`refactor:` / `test:` / `perf:`。
 
-| 前缀 | 用途 |
-|---|---|
-| `feat:` | 新增功能或内容 |
-| `fix:` | 修复问题 |
-| `docs:` | 文档更新 |
-| `chore:` | 杂项维护 |
-| `ci:` | 工作流调整 |
-| `refactor:` / `test:` / `perf:` | 重构 / 测试 / 性能 |
-
-示例：`docs: 补充 GitHub 协作与 Issue/PR 模板说明`
+示例：`fix: 修正 PICO 场景中的交互射线偏移`
 
 ### Issue 反馈
 
-- 优先使用「Bug 反馈」或「功能请求」模板，按提示填写背景、复现步骤、期望结果。
-- 涉及仓库内容改动时，请写清原文片段与期望措辞。
+- 使用「Bug 反馈」或「功能请求」模板，填写 Unity 版本、目标平台（编辑器 / PICO / PC VR）、场景路径与复现步骤。
+- 涉及资源或场景问题时请附截图与 Console 日志，注意移除账号、密钥等敏感信息。
 - 常用标签：`bug`、`enhancement`、`documentation`、`question`。
-- 安全问题请勿公开提交 Issue，应通过 GitHub Security Advisory 私下报告。
+- 安全问题请通过 GitHub Security Advisory 私下报告，不要公开 Issue。
 
 ### Pull Request 流程
 
-1. 从最新的 `main` 拉取代码，再创建自己的功能分支。
-2. 一个 PR 只做一件事，改动尽量小、描述尽量清楚。
-3. 按 PR 模板填写：关联 Issue、变更类型、变更说明、验证方式。
-4. 提交前自查：无密钥 Token、无大文件、提交信息符合规范。
-5. 发起 PR 后等待检查通过；合并建议用 Squash merge，保持主分支历史整洁。
+1. 从最新 `main` 创建分支，一个 PR 只做一件事。
+2. 按 PR 模板填写变更说明、验证方式（编辑器 / 真机）。
+3. 确认 `.meta` 文件齐全、无丢失引用、无本机绝对路径、无生成目录。
+4. 等 `配置校验` 和 `CI` 检查通过后再合并，建议 Squash merge。
 
 ---
 
@@ -78,15 +82,14 @@ git pull origin main
 
 | 工作流 | 触发条件 | 作用 | 是否需要 Secret |
 |---|---|---|---|
-| `.github/workflows/config-check.yml` | push 到 `main`、PR、手动触发 | 检查必需配置文件存在、YAML 语法正确 | 否 |
-| `.github/workflows/ci.yml` | push 到 `main`、PR、手动触发 | 识别依赖清单并执行轻量检查；无代码时自动跳过 | 否 |
+| `.github/workflows/config-check.yml` | push 到 `main`、PR、手动 | 校验 Unity 必需文件与所有 YAML 语法 | 否 |
+| `.github/workflows/ci.yml` | push 到 `main`、PR、手动 | 校验编辑器版本文件、`.meta` 完整性；对本地包路径给出警告 | 否 |
 
-两个工作流都只申请 `contents: read` 权限，不会写入仓库内容。
+当前未配置 Unity 许可证，因此没有自动打包工作流。若后续需要云端构建，可在仓库 Secrets 中添加 `UNITY_LICENSE` 后再接入 Unity Build 工作流。
 
 ---
 
-## 相关配置文件
+## 其他
 
-- `.gitignore`：忽略依赖、构建产物、环境变量与临时文件。
-- `.github/ISSUE_TEMPLATE/`：Bug 反馈、功能请求模板与 Issue 入口配置。
-- `.github/PULL_REQUEST_TEMPLATE.md`：PR 提交模板。
+- `.gitignore` 基于项目原有 `ignore.conf` 整理，并补充了密钥与系统文件规则。
+- 仓库中保留了早期测试文件 `second`、`txt`，未做删除。

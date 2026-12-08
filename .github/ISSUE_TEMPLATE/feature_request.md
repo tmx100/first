@@ -1,6 +1,6 @@
 ---
 name: 功能请求
-about: 提出新内容、新工具或协作流程改进建议
+about: 提出 VR 场景、交互或流程改进建议
 title: "[Feature] "
 labels: enhancement
 assignees: ""
@@ -20,9 +20,17 @@ assignees: ""
 
 ## 影响范围
 
-- [ ] 文档 / README
-- [ ] 仓库配置 / 工作流
-- [ ] 仓库内容文件
+- [ ] 场景 / 资源
+- [ ] 脚本 / 交互逻辑
+- [ ] XR / PICO 平台适配
+- [ ] 文档 / 工作流
+- [ ] 其他：
+
+## 目标平台
+
+- [ ] Unity 编辑器
+- [ ] PICO 一体机
+- [ ] PC VR
 - [ ] 其他：
 
 ## 补充信息
