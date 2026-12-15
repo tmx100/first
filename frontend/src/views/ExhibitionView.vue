@@ -87,6 +87,17 @@
       </div>
     </transition>
 
+    <!-- ============ 画质 / 性能提示（软件渲染或自动降低分辨率时） ============ -->
+    <transition name="fade">
+      <div v-if="phase === 'exploring' && perfTip" class="perf-tip glass" :class="perfTip.kind">
+        <el-icon class="perf-icon"><Cpu /></el-icon>
+        <span class="perf-text">{{ perfTip.text }}</span>
+        <button class="perf-close" title="关闭提示" @click="dismissPerfTip">
+          <el-icon><Close /></el-icon>
+        </button>
+      </div>
+    </transition>
+
     <!-- ============ 右侧文物信息面板 ============ -->
     <transition name="slide-panel">
       <aside v-if="phase === 'exploring' && selected" class="info-panel glass">
@@ -270,6 +281,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   BellFilled,
   Close,
+  Cpu,
   Headset,
   MagicStick,
   Microphone,
@@ -288,7 +300,7 @@ import { exhibitionApi } from '../api'
 import { useAuthStore } from '../stores/auth'
 import type { ArtifactInfo, SceneData } from '../types'
 import { MuseumEngine } from '../three/MuseumEngine'
-import type { EngineCallbacks, ToastType, XrState } from '../three/types'
+import type { EngineCallbacks, PerfInfo, ToastType, XrState } from '../three/types'
 
 type Phase = 'loading' | 'ready' | 'exploring' | 'error'
 
@@ -317,6 +329,9 @@ const locked = ref(false)
 const guideBlocked = ref(false)
 const helpVisible = ref(false)
 const toasts = ref<ToastItem[]>([])
+/** 画质提示：检测到软件渲染（未开硬件加速）或自动降低分辨率时显示，可手动关闭 */
+const perfTip = ref<{ kind: 'software' | 'scaled'; text: string } | null>(null)
+let perfTipDismissed = false
 
 const xr = reactive<XrState>({ supported: false, presenting: false })
 
@@ -444,6 +459,30 @@ const callbacks: EngineCallbacks = {
     xr.presenting = state.presenting
   },
   onToast: (message, type) => pushToast(message, type),
+  onPerfChange: (info: PerfInfo) => handlePerfChange(info),
+}
+
+/** 渲染性能回调：软件渲染 → 提示开启硬件加速；帧率不足自动降分辨率 → 给出说明 */
+function handlePerfChange(info: PerfInfo) {
+  if (perfTipDismissed) return
+  if (info.software) {
+    perfTip.value = {
+      kind: 'software',
+      text: `检测到浏览器正在使用软件渲染（未启用 GPU 硬件加速），已自动切换为流畅画质。若仍不够流畅，请在浏览器设置中开启“使用硬件加速”并重启浏览器。`,
+    }
+    return
+  }
+  if (info.scale < 0.9 && !perfTip.value) {
+    perfTip.value = {
+      kind: 'scaled',
+      text: `当前画面渲染压力较大，已自动降低渲染分辨率至 ${Math.round(info.scale * 100)}% 以保持流畅；缩小展厅窗口或关闭其他占用显卡的标签页后，清晰度会自动逐步回升。`,
+    }
+  }
+}
+
+function dismissPerfTip() {
+  perfTipDismissed = true
+  perfTip.value = null
 }
 
 // ------------------------------ 初始化 / 销毁 ------------------------------
@@ -803,7 +842,41 @@ async function onLogout() {
   font-size: 11.5px;
   color: var(--srh-text-3);
 }
-.prompt-close {
+/* ---------------- 画质 / 性能提示 ---------------- */
+.perf-tip {
+  position: absolute;
+  top: 86px;
+  left: 16px;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(460px, calc(100% - 32px));
+  padding: 9px 10px 9px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--srh-text-2);
+  border-color: rgba(70, 200, 255, 0.32);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+}
+.perf-tip.software {
+  border-color: rgba(255, 180, 84, 0.42);
+}
+.perf-icon {
+  flex: none;
+  font-size: 16px;
+  color: var(--srh-accent);
+}
+.perf-tip.software .perf-icon {
+  color: var(--srh-warm);
+}
+.perf-text {
+  flex: 1;
+  min-width: 0;
+}
+.prompt-close,
+.perf-close {
   border: 0;
   background: transparent;
   color: var(--srh-text-3);
@@ -812,7 +885,8 @@ async function onLogout() {
   padding: 4px;
   border-radius: 6px;
 }
-.prompt-close:hover {
+.prompt-close:hover,
+.perf-close:hover {
   color: var(--srh-text);
   background: rgba(255, 255, 255, 0.08);
 }
