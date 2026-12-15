@@ -1,0 +1,36 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; font-family: "Microsoft YaHei", sans-serif; }
+#canvas-container { width: 100vw; height: 100vh; }
+#ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.top-bar { position: absolute; top: 24px; left: 32px; color: #fff; }
+.top-bar h1 { font-size: 26px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.tip { font-size: 14px; margin-top: 8px; opacity: .85; text-shadow: 0 1px 4px #000; }
+.enter-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(255,255,255,.95); padding: 30px; border-radius: 12px;
+  text-align: center; pointer-events: auto; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+.enter-box input { padding: 10px 14px; font-size: 15px; border: 1px solid #ccc;
+  border-radius: 6px; width: 200px; }
+.enter-box button { padding: 10px 22px; font-size: 15px; margin-left: 8px;
+  background: #185FA5; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+
+.detail-card { position: absolute; left: 0; top: 0;
+  width: 820px; max-width: 92vw; height: 460px;
+  background: rgba(24,20,16,.97); border: 1px solid #a8843c; border-radius: 12px;
+  display: flex; overflow: hidden; pointer-events: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,.75); }
+.detail-card.dragging { cursor: grabbing; }
+.detail-card .drag-handle { cursor: grab; user-select: none; }
+.detail-card .drag-handle:active { cursor: grabbing; }
+.detail-card .close { position: absolute; top: 10px; right: 16px; z-index: 5;
+  background: none; border: none; color: #e8c877; font-size: 28px; cursor: pointer; }
+.detail-left { width: 52%; height: 100%; background: #221c16;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#model-view { width: 100%; height: calc(100% - 34px); cursor: grab; }
+.model-tip { height: 34px; line-height: 34px; font-size: 12px; color: #a08d70; letter-spacing: 1px; }
+.detail-right { width: 48%; height: 100%; padding: 46px 34px; color: #e8d5a8; }
+.detail-tag { font-size: 12px; letter-spacing: 3px; color: #b08d4a; margin-bottom: 16px; }
+.detail-right h2 { font-size: 27px; color: #f0d9a0; margin-bottom: 14px; }
+.detail-line { width: 54px; height: 2px; background: #c9964a; margin-bottom: 20px; }
+.detail-right p { font-size: 15px; line-height: 2; color: #d8c8a8; }
+.detail-meta { margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(168,132,60,.3);
+  font-size: 13px; line-height: 1.9; color: #a89068; }

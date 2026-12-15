@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>文化遗产虚拟展厅</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div id="ui">
+  <div class="top-bar">
+    <h1>文化遗产虚拟展厅</h1>
+    <div class="tip" id="nav-tip">一层大厅 · WASD 移动 · 走到电梯旁按 E 上二层 · 点击展品查看详情</div>
+  </div>
+  <div class="enter-box" id="enter-box">
+    <input id="visitor-name" placeholder="输入访客昵称">
+    <button id="enter-btn">进入展厅</button>
+  </div>
+
+  <div class="detail-card" id="detail-card" style="display:none">
+    <button class="close" id="close-btn">×</button>
+    <div class="detail-left">
+      <div id="model-view"></div>
+      <div class="model-tip">按住拖动可旋转展品</div>
+    </div>
+    <div class="detail-right">
+      <div class="detail-tag">展品档案 · EXHIBIT</div>
+      <h2 id="info-name">展品名称</h2>
+      <div class="detail-line"></div>
+      <p id="info-desc">展品介绍</p>
+      <div class="detail-meta" id="info-meta"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

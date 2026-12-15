@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>文明遗迹 · 虚拟展厅</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { overflow:hidden; font-family:"Microsoft YaHei",serif; background:#140d06; }
+  #bg { position:absolute; top:0; left:0; width:100%; height:100%; z-index:0; }
+  .login-box {
+    position:absolute; z-index:1; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:360px; padding:38px 34px;
+    background:linear-gradient(160deg, rgba(60,42,22,.92), rgba(32,22,12,.95));
+    border:1px solid #a8843c; border-radius:4px;
+    box-shadow:0 0 0 5px rgba(168,132,60,.12), 0 24px 70px rgba(0,0,0,.7), inset 0 0 40px rgba(0,0,0,.5);
+    text-align:center; color:#e8d5a8;
+  }
+  .login-box h1 {
+    font-size:23px; font-weight:500; letter-spacing:3px; color:#e8c877;
+    text-shadow:0 2px 6px rgba(0,0,0,.8); margin-bottom:6px;
+  }
+  .login-box .sub { font-size:12px; color:#b09a70; margin-bottom:28px; letter-spacing:2px; }
+  .login-box input {
+    width:100%; padding:13px 15px; font-size:15px; margin-bottom:14px;
+    background:rgba(20,14,8,.7); border:1px solid #6b5430;
+    border-radius:3px; color:#f0e0bc; outline:none;
+  }
+  .login-box input::placeholder { color:#8a7550; }
+  .login-box input:focus { border-color:#d4af6a; }
+  .login-box button {
+    width:100%; padding:13px; font-size:16px; letter-spacing:4px;
+    background:linear-gradient(180deg,#c9a45c,#8a6a2c); color:#1a1206; font-weight:500;
+    border:1px solid #e0c078; border-radius:3px; cursor:pointer; transition:filter .2s;
+  }
+  .login-box button:hover { filter:brightness(1.15); }
+</style>
+<script src="js/three.min.js"></script>
+</head>
+<body>
+<div id="bg"></div>
+<div class="login-box">
+  <h1>文明遗迹</h1>
+  <div class="sub">输入昵称 · 开启遗迹探索</div>
+  <input id="name" placeholder="访客昵称" maxlength="12">
+  <button id="loginBtn">进入展厅</button>
+</div>
+
+<script>
+// ===== 场景：黄昏遗址 =====
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a1e10);
+scene.fog = new THREE.Fog(0x2a1e10, 12, 48);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 3, 14);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.getElementById('bg').appendChild(renderer.domElement);
+
+// ===== 灯光：昏黄天光 + 跳动的火把 =====
+scene.add(new THREE.AmbientLight(0xffd9a0, 0.55));
+const sun = new THREE.DirectionalLight(0xffc077, 0.9);
+sun.position.set(8, 14, 6);
+scene.add(sun);
+const torch = new THREE.PointLight(0xff8c3a, 2.4, 26);
+torch.position.set(-4, 3, 2);
+scene.add(torch);
+const torch2 = new THREE.PointLight(0xff8c3a, 2.0, 26);
+torch2.position.set(5, 3, 0);
+scene.add(torch2);
+
+// ===== 沙地 =====
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(100, 100),
+  new THREE.MeshStandardMaterial({ color: 0x8a6f45, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0xa08b68, roughness: .95, flatShading: true });
+const darkStone = new THREE.MeshStandardMaterial({ color: 0x7a6748, roughness: 1, flatShading: true });
+
+// ===== 断柱：高低不一、略微倾斜的废墟 =====
+function addColumn(x, z, h, tilt) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, .4, 1.6), darkStone);
+  base.position.y = .2;
+  g.add(base);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.6, .7, h, 10), stoneMat);
+  shaft.position.y = .4 + h / 2;
+  g.add(shaft);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, .35, 1.5), darkStone);
+  top.position.y = .4 + h;
+  top.rotation.z = (Math.random() - .5) * .12;
+  g.add(top);
+  g.position.set(x, 0, z);
+  g.rotation.z = tilt;
+  scene.add(g);
+}
+addColumn(-7, -2, 5.2, -.04);
+addColumn(-5.2, -7, 3.1, .08);
+addColumn(7.5, -3, 4.6, .05);
+addColumn(5.8, -8, 2.4, -.10);
+addColumn(-10, -12, 4.0, .03);
+addColumn(9, -13, 3.4, -.06);
+
+// ===== 远处的金字塔剪影 =====
+const pyrMat = new THREE.MeshStandardMaterial({ color: 0x6b5738, roughness: 1 });
+[-18, 20].forEach((x, i) => {
+  const p = new THREE.Mesh(new THREE.ConeGeometry(8, 10, 4), pyrMat);
+  p.position.set(x, 5, -30 - i * 4);
+  p.rotation.y = Math.PI / 4;
+  scene.add(p);
+});
+
+// ===== 中央祭坛 + 悬浮文物 =====
+const altar = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, .9, 8), darkStone);
+altar.position.set(0, .45, 0);
+scene.add(altar);
+const altarTop = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, .15, 8), stoneMat);
+altarTop.position.set(0, .97, 0);
+scene.add(altarTop);
+
+const relic = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.05, 0),
+  new THREE.MeshStandardMaterial({ color: 0xd4a017, metalness: .85, roughness: .25, emissive: 0x4a3000 })
+);
+relic.position.set(0, 2.5, 0);
+scene.add(relic);
+const halo = new THREE.Mesh(
+  new THREE.TorusGeometry(1.7, .03, 8, 80),
+  new THREE.MeshBasicMaterial({ color: 0xffcc77, transparent: true, opacity: .7 })
+);
+halo.rotation.x = Math.PI / 2.3;
+halo.position.set(0, 2.5, 0);
+scene.add(halo);
+
+// ===== 飘动的沙尘 =====
+const dustPos = [];
+for (let i = 0; i < 600; i++) {
+  dustPos.push((Math.random() - .5) * 50, Math.random() * 10, (Math.random() - .5) * 50);
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dustPos, 3));
+const dust = new THREE.Points(dustGeo,
+  new THREE.PointsMaterial({ color: 0xe0c080, size: .06, transparent: true, opacity: .7 }));
+scene.add(dust);
+
+// ===== 鼠标视差 =====
+let mx = 0, my = 0;
+addEventListener('mousemove', e => {
+  mx = (e.clientX / innerWidth - .5) * .5;
+  my = (e.clientY / innerHeight - .5) * .5;
+});
+
+// ===== 动画 =====
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  relic.rotation.y = t * .35;
+  relic.rotation.x = Math.sin(t * .5) * .15;
+  relic.position.y = 2.5 + Math.sin(t * 1.2) * .12;
+  halo.rotation.z = t * .25;
+  torch.intensity = 2.2 + Math.sin(t * 9) * .35;
+  torch2.intensity = 1.9 + Math.sin(t * 7 + 1) * .3;
+  dust.rotation.y = t * .008;
+  camera.position.x += (mx - camera.position.x) * .02;
+  camera.position.y += (3 - my - camera.position.y) * .02;
+  camera.lookAt(0, 1.8, 0);
+  renderer.render(scene, camera);
+}
+animate();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ===== 登录：存昵称，跳到展厅 =====
+document.getElementById('loginBtn').onclick = () => {
+  const name = document.getElementById('name').value.trim() || '匿名访客';
+  localStorage.setItem('visitorName', name);
+  location.href = 'index.html';
+};
+</script>
+</body>
+</html>
