@@ -1,84 +1,38 @@
 # ===========================================================
-# Unity / 团结引擎生成目录（不要提交）
+# 依赖与本地环境（由 scripts/start.py 自动创建，不提交）
 # ===========================================================
-Library/
-Temp/
-Obj/
-Logs/
-UserSettings/
-MemoryCaptures/
-Build/
-Builds/
-ExportedObj/
-/Screenshots/
-.plastic/
+backend/.venv/
+frontend/node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
 
 # ===========================================================
-# Unity 生成的 IDE / 工程文件
+# 本地配置与密钥（只提交 .env.example）
 # ===========================================================
-*.csproj
-*.sln
-*.unityproj
-*.suo
-*.user
-*.userprefs
-*.pidb
-*.booproj
-*.svd
-*.pdb
-*.mdb
-*.opendb
-*.VC.db
-*.pidb.meta
-*.pdb.meta
-*.mdb.meta
-sysinfo.txt
-crashlytics-build.properties
-.vs/
-.vscode/
-.idea/
-.gradle/
-.consulo/
+backend/.env
+*.local
 
 # ===========================================================
-# Unity 包与发布产物
+# 构建产物与临时文件
 # ===========================================================
-*.apk
-*.aab
-*.app
-*.unitypackage
-~UnityDirMonSyncFile~*
-**/Assets/AssetStoreTools/
-/Assets/Plugins/PlasticSCM*
-*.private
-*.private.meta
-
-# ===========================================================
-# Addressables 生成物
-# ===========================================================
-**/Assets/AddressableAssetsData/*/*.bin*
-**/Assets/StreamingAssets/aa.meta
-**/Assets/StreamingAssets/*/aa/*
-
-# ===========================================================
-# 环境变量与密钥（严禁提交真实凭据）
-# ===========================================================
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-
-# ===========================================================
-# 通用临时文件与系统文件
-# ===========================================================
-*.tmp
-*.swp
+frontend/dist/
+*.tsbuildinfo
+assets/tmp/
+*.log
+npm-debug.log*
 .DS_Store
 Thumbs.db
-desktop.ini
 
 # ===========================================================
-# WorkBuddy 本地缓存（.workbuddy 目录本身不忽略）
+# 本地工具状态与预览卡片
 # ===========================================================
-.workbuddy/cache/
+.workbuddy/
+*.miora
+
+# ===========================================================
+# 编辑器
+# ===========================================================
+.vscode/
+.idea/
