@@ -1,3 +1,0 @@
-新 diff[l]
-= (a[l] + v) - a[l-1]
-= 旧 diff[l] + v
