@@ -1,0 +1,84 @@
+# ===========================================================
+# Unity / 团结引擎生成目录（不要提交）
+# ===========================================================
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+MemoryCaptures/
+Build/
+Builds/
+ExportedObj/
+/Screenshots/
+.plastic/
+
+# ===========================================================
+# Unity 生成的 IDE / 工程文件
+# ===========================================================
+*.csproj
+*.sln
+*.unityproj
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+
+# ===========================================================
+# Unity 包与发布产物
+# ===========================================================
+*.apk
+*.aab
+*.app
+*.unitypackage
+~UnityDirMonSyncFile~*
+**/Assets/AssetStoreTools/
+/Assets/Plugins/PlasticSCM*
+*.private
+*.private.meta
+
+# ===========================================================
+# Addressables 生成物
+# ===========================================================
+**/Assets/AddressableAssetsData/*/*.bin*
+**/Assets/StreamingAssets/aa.meta
+**/Assets/StreamingAssets/*/aa/*
+
+# ===========================================================
+# 环境变量与密钥（严禁提交真实凭据）
+# ===========================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===========================================================
+# 通用临时文件与系统文件
+# ===========================================================
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===========================================================
+# WorkBuddy 本地缓存（.workbuddy 目录本身不忽略）
+# ===========================================================
+.workbuddy/cache/

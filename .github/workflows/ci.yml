@@ -1,0 +1,82 @@
+name: Unity 项目检查
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unity-check:
+    name: Unity 资源与依赖检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 读取编辑器版本
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f ProjectSettings/ProjectVersion.txt ]]; then
+            echo "::error::缺少 ProjectSettings/ProjectVersion.txt"
+            exit 1
+          fi
+          version=$(grep -m1 '^m_EditorVersion:' ProjectSettings/ProjectVersion.txt | sed 's/^m_EditorVersion:[[:space:]]*//')
+          if [[ -z "$version" ]]; then
+            echo "::error::无法解析编辑器版本"
+            exit 1
+          fi
+          echo "编辑器版本: $version"
+
+      - name: 检查 .meta 完整性
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import sys
+
+          missing = []
+          for root, dirs, files in os.walk("Assets"):
+              for name in dirs:
+                  if name.startswith("."):
+                      continue
+                  path = os.path.join(root, name)
+                  if not os.path.exists(path + ".meta"):
+                      missing.append(path)
+              for name in files:
+                  if name.endswith(".meta") or name.startswith("."):
+                      continue
+                  path = os.path.join(root, name)
+                  if not os.path.exists(path + ".meta"):
+                      missing.append(path)
+
+          if missing:
+              for path in missing[:50]:
+                  print(f"::error::缺少 .meta: {path}")
+              print(f"共 {len(missing)} 个条目缺少 .meta")
+              sys.exit(1)
+          print("Assets 下所有资源与目录均有 .meta 文件。")
+          PY
+
+      - name: 检查包依赖中的本机路径
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+
+          with open("Packages/manifest.json", encoding="utf-8") as f:
+              deps = json.load(f).get("dependencies", {})
+          found = False
+          for name, value in deps.items():
+              if isinstance(value, str) and value.startswith("file:"):
+                  found = True
+                  print(f"::warning::包 {name} 使用本机路径 {value}，其他机器需自行调整")
+          if not found:
+              print("未发现 file: 形式的本地包依赖。")
+          PY
