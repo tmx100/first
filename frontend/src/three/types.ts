@@ -31,6 +31,18 @@ export interface ArtifactRuntime {
 
 export type ToastType = 'info' | 'success' | 'warn' | 'error'
 
+/** 渲染性能状态（用于界面提示：软件渲染 / 自动降分辨率） */
+export interface PerfInfo {
+  /** 是否检测到软件渲染（浏览器未启用 GPU 硬件加速） */
+  software: boolean
+  /** WebGL 报告的实际显卡 / 渲染器名称 */
+  gpu: string
+  /** 当前动态分辨率缩放（0.5 ~ 1，1 为基准分辨率） */
+  scale: number
+  /** 当前实际使用的像素比（含设备 DPR 与缩放） */
+  pixelRatio: number
+}
+
 export interface XrState {
   supported: boolean
   presenting: boolean
@@ -50,4 +62,6 @@ export interface EngineCallbacks {
   onNarrationEnded?: () => void
   onXrChange?: (state: XrState) => void
   onToast?: (message: string, type?: ToastType) => void
+  /** 渲染画质/性能状态变化（初始化、探测到软件渲染、动态降分辨率时触发） */
+  onPerfChange?: (info: PerfInfo) => void
 }

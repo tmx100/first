@@ -19,13 +19,48 @@ import { AudioManager } from './AudioManager'
 import { buildStaticCollider, type StaticCollider } from './collisions'
 import { FractureEffect } from './FractureEffect'
 import { PlayerController } from './PlayerController'
-import type { ArtifactRuntime, EngineCallbacks, MaterialBackup, XrState } from './types'
+import type { ArtifactRuntime, EngineCallbacks, MaterialBackup, PerfInfo, XrState } from './types'
 
 const DEG2RAD = Math.PI / 180
 const HOVER_EMISSIVE = new THREE.Color(0x2b6fa8)
 const SELECT_EMISSIVE = new THREE.Color(0x46c8ff)
 /** 手持文物时可移动的粗略空间范围（展厅室内） */
 const HOLD_BOUNDS = { minX: -10.5, maxX: 10.5, minZ: -13, maxZ: 11, minY: 0.3, maxY: 6.5 }
+
+/** 像素预算：常规设备约 360 万像素、软件渲染设备约 135 万像素，避免高分屏填充率爆炸 */
+const PIXEL_BUDGET_NORMAL = 3_600_000
+const PIXEL_BUDGET_LOW = 1_350_000
+/** 软件渲染（SwiftShader / llvmpipe / 基本渲染驱动）的关键词 */
+const SOFTWARE_GL_RE = /swiftshader|llvmpipe|softpipe|basic render|software|mesa offscreen/i
+
+interface GpuProfile {
+  label: string
+  software: boolean
+}
+
+/**
+ * 在创建正式渲染器之前，用一个临时离屏上下文探测浏览器实际使用的 GPU。
+ * 若浏览器关闭了硬件加速（或驱动被禁用），会拿到 SwiftShader 等软件渲染器名称，
+ * 此时直接以“流畅档”初始化：关闭抗锯齿与实时阴影、降低像素预算。
+ */
+function detectGpuProfile(): GpuProfile {
+  try {
+    const probe = document.createElement('canvas')
+    const gl = (probe.getContext('webgl2') || probe.getContext('webgl')) as WebGLRenderingContext | null
+    if (!gl) return { label: 'WebGL 不可用', software: false }
+    const ext = gl.getExtension('WEBGL_debug_renderer_info') as {
+      UNMASKED_RENDERER_WEBGL: number
+      UNMASKED_VENDOR_WEBGL: number
+    } | null
+    const renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || ''
+    const vendor = ext ? String(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || '') : ''
+    const label = `${vendor} ${renderer}`.trim() || '未知渲染器'
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return { label, software: SOFTWARE_GL_RE.test(label) }
+  } catch {
+    return { label: '未知渲染器', software: false }
+  }
+}
 
 interface DropAnim {
   rt: ArtifactRuntime
@@ -94,17 +129,42 @@ export class MuseumEngine {
   private flashLight: THREE.PointLight | null = null
   private ambientTime = 0
 
+  // ---- 渲染性能（GPU 探测 + 像素预算 + 动态分辨率） ----
+  /** 浏览器实际使用的 GPU（软件渲染时自动切流畅档） */
+  private readonly gpu: GpuProfile
+  /** 是否为低性能档（软件渲染 / 无硬件加速） */
+  private readonly lowTier: boolean
+  /** 基准像素比上限：综合设备 DPR 与屏幕像素预算 */
+  private basePixelRatio = 1
+  /** 动态分辨率缩放（0.5 ~ 1）：帧率持续偏低时逐级降低，富余时缓慢回升 */
+  private renderScale = 1
+  private readonly minRenderScale: number
+  private perfFrames = 0
+  private perfTime = 0
+  private perfCooldown = 0
+  private lastPerfEmit = ''
+
   constructor(options: MuseumEngineOptions) {
     this.container = options.container
     this.callbacks = options.callbacks
 
     // ---------- 渲染器 ----------
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.gpu = detectGpuProfile()
+    this.lowTier = this.gpu.software
+    this.minRenderScale = this.lowTier ? 0.5 : 0.65
+    this.renderScale = this.lowTier ? 0.7 : 1
+    this.updateBasePixelRatio()
+
+    // 软件渲染时关闭 MSAA 与实时阴影，尽量保住交互帧率
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: !this.lowTier,
+      powerPreference: 'high-performance',
+    })
+    this.renderer.setPixelRatio(this.effectivePixelRatio())
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 0.92
-    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.enabled = !this.lowTier
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.xr.enabled = true
     this.renderer.domElement.classList.add('museum-canvas')
@@ -140,10 +200,83 @@ export class MuseumEngine {
     this.bindEvents()
     this.resize()
     this.renderer.setAnimationLoop(this.tick)
+    // 把 GPU 档位与初始像素比告知界面层（软件渲染时提示开启硬件加速）
+    this.emitPerf()
 
     // 仅开发 / 端到端测试：暴露引擎实例，便于自动化脚本驱动交互（生产构建会被裁剪）
     if (import.meta.env.DEV) {
       ;(window as unknown as { __museumEngine?: MuseumEngine }).__museumEngine = this
+    }
+  }
+
+  // ======================================================================
+  // 渲染性能：像素预算 / 动态分辨率
+  // ======================================================================
+  /** 综合设备 DPR 与窗口 CSS 尺寸，计算基准像素比上限 */
+  private updateBasePixelRatio(): void {
+    const dpr = Math.max(window.devicePixelRatio || 1, 0.5)
+    const w = Math.max(this.container.clientWidth, 1)
+    const h = Math.max(this.container.clientHeight, 1)
+    const budget = this.lowTier ? PIXEL_BUDGET_LOW : PIXEL_BUDGET_NORMAL
+    const budgetRatio = Math.sqrt(budget / (w * h))
+    // 下限 0.6：避免极小窗口把画面降得过糊；上限 2：与设备 DPR 对齐
+    this.basePixelRatio = Math.min(dpr, 2, Math.max(0.6, budgetRatio))
+  }
+
+  private effectivePixelRatio(): number {
+    return Math.max(0.45, this.basePixelRatio * this.renderScale)
+  }
+
+  private applyPixelRatio(): void {
+    if (this.disposed || this.renderer.xr.isPresenting) return
+    this.renderer.setPixelRatio(this.effectivePixelRatio())
+  }
+
+  private emitPerf(): void {
+    const pixelRatio = this.effectivePixelRatio()
+    const key = `${this.lowTier ? 1 : 0}|${Math.round(this.renderScale * 100)}|${pixelRatio.toFixed(2)}`
+    if (key === this.lastPerfEmit) return
+    this.lastPerfEmit = key
+    const info: PerfInfo = {
+      software: this.lowTier,
+      gpu: this.gpu.label,
+      scale: this.renderScale,
+      pixelRatio,
+    }
+    this.callbacks.onPerfChange?.(info)
+  }
+
+  /**
+   * 帧耗时驱动的动态分辨率：每约 1 秒统计一次平均 FPS。
+   * 低于 45 FPS 时逐级降低 renderScale（每次 -0.15）；高于 58 FPS 且有余量时缓慢回升（+0.1）。
+   * 带冷却窗口避免反复抖动；切换标签页等长卡顿帧会被忽略。
+   */
+  private updateAdaptiveQuality(rawDt: number): void {
+    if (!this.started || this.renderer.xr.isPresenting || rawDt > 0.25) {
+      this.perfFrames = 0
+      this.perfTime = 0
+      return
+    }
+    this.perfFrames += 1
+    this.perfTime += rawDt
+    if (this.perfTime < 1) return
+    const fps = this.perfFrames / this.perfTime
+    this.perfFrames = 0
+    this.perfTime = 0
+    if (this.perfCooldown > 0) {
+      this.perfCooldown -= 1
+      return
+    }
+    if (fps < 45 && this.renderScale > this.minRenderScale + 0.001) {
+      this.renderScale = Math.max(this.minRenderScale, this.renderScale - 0.15)
+      this.perfCooldown = 1
+      this.applyPixelRatio()
+      this.emitPerf()
+    } else if (fps > 58 && this.renderScale < 1) {
+      this.renderScale = Math.min(1, this.renderScale + 0.1)
+      this.perfCooldown = 2
+      this.applyPixelRatio()
+      this.emitPerf()
     }
   }
 
@@ -201,7 +334,7 @@ export class MuseumEngine {
     const key = new THREE.DirectionalLight(0xd6e8ff, 1.35)
     key.position.set(7, 15, 9)
     key.target.position.set(0, 0.8, -2)
-    key.castShadow = true
+    key.castShadow = !this.lowTier
     key.shadow.mapSize.set(2048, 2048)
     key.shadow.camera.left = -15
     key.shadow.camera.right = 15
@@ -397,7 +530,9 @@ export class MuseumEngine {
     const height = Math.max(this.container.clientHeight, 1)
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    // 窗口尺寸变化会改变像素预算 → 重算基准像素比（同时保留动态分辨率缩放）
+    this.updateBasePixelRatio()
+    this.applyPixelRatio()
     this.renderer.setSize(width, height, false)
   }
 
@@ -946,11 +1081,13 @@ export class MuseumEngine {
   // ======================================================================
   private tick = (): void => {
     if (this.disposed) return
-    const dt = Math.min(this.clock.getDelta(), 0.05)
+    const rawDt = this.clock.getDelta()
+    const dt = Math.min(rawDt, 0.05)
 
     this.player.update(dt, this.xrSession)
     this.updateInteraction(dt)
     this.fracture.update(dt)
+    this.updateAdaptiveQuality(rawDt)
 
     // 中央展台呼吸光效
     if (this.flashLight) {
