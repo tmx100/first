@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8.3,<10.0
+httpx>=0.28,<1.0
+# 仅用于重新生成 3D 素材与语音（tools/generate_assets.py）
+trimesh>=4.5,<5.0
+edge-tts>=7.0,<8.0

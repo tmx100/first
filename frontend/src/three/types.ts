@@ -1,0 +1,67 @@
+/** 3D 引擎内部的共享类型定义（与 Vue 层解耦，只依赖 src/types 的数据结构）。 */
+import type * as THREE from 'three'
+import type { ArtifactInfo } from '../types'
+
+export interface MaterialBackup {
+  emissive: THREE.Color
+  emissiveIntensity: number
+  color: THREE.Color
+}
+
+/** 一件文物在运行时的全部状态 */
+export interface ArtifactRuntime {
+  info: ArtifactInfo
+  /** 文物根节点（直接挂在 artifactsRoot 下，位置即展台世界坐标） */
+  root: THREE.Group
+  meshes: THREE.Mesh[]
+  /** 高亮前备份的材质参数（材质为每件文物独立克隆，修改互不影响） */
+  materialBackup: Map<THREE.Material, MaterialBackup>
+  initialPosition: THREE.Vector3
+  initialRotation: THREE.Euler
+  initialScale: number
+  /** 初始姿态下的世界包围盒（用于计算手持距离、落地偏移） */
+  restBox: THREE.Box3
+  /** 包围球半径（用于手持距离） */
+  radius: number
+  fractured: boolean
+  held: boolean
+  /** 是否被移动过（重置时恢复初始位置） */
+  moved: boolean
+}
+
+export type ToastType = 'info' | 'success' | 'warn' | 'error'
+
+/** 渲染性能状态（用于界面提示：软件渲染 / 自动降分辨率） */
+export interface PerfInfo {
+  /** 是否检测到软件渲染（浏览器未启用 GPU 硬件加速） */
+  software: boolean
+  /** WebGL 报告的实际显卡 / 渲染器名称 */
+  gpu: string
+  /** 当前动态分辨率缩放（0.5 ~ 1，1 为基准分辨率） */
+  scale: number
+  /** 当前实际使用的像素比（含设备 DPR 与缩放） */
+  pixelRatio: number
+}
+
+export interface XrState {
+  supported: boolean
+  presenting: boolean
+}
+
+/** 引擎 → Vue 界面的事件回调 */
+export interface EngineCallbacks {
+  onLoadProgress?: (ratio: number, label: string) => void
+  onReady?: () => void
+  onError?: (message: string) => void
+  onHoverChange?: (artifactId: number | null) => void
+  onSelectChange?: (artifact: ArtifactInfo | null) => void
+  onHoldChange?: (artifactId: number | null) => void
+  onFractureChange?: (artifactId: number, fractured: boolean) => void
+  onLockChange?: (locked: boolean) => void
+  onGuideBlocked?: () => void
+  onNarrationEnded?: () => void
+  onXrChange?: (state: XrState) => void
+  onToast?: (message: string, type?: ToastType) => void
+  /** 渲染画质/性能状态变化（初始化、探测到软件渲染、动态降分辨率时触发） */
+  onPerfChange?: (info: PerfInfo) => void
+}

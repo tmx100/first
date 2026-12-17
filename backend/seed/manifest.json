@@ -1,0 +1,288 @@
+{
+  "hall": {
+    "model_url": "/static/models/hall.glb",
+    "spawn": [
+      0.0,
+      0.0,
+      7.2
+    ]
+  },
+  "audios": [
+    {
+      "key": "guide",
+      "name": "星骸馆·展厅引导语音",
+      "audio_type": "hall_guide",
+      "file_path": "/static/audio/hall_guide.mp3",
+      "duration_sec": 44.04,
+      "file_size_bytes": 264240,
+      "status": 1
+    },
+    {
+      "key": "audio_R01",
+      "name": "零点核心·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/R01_zero_point_core.mp3",
+      "duration_sec": 17.9,
+      "file_size_bytes": 107424,
+      "status": 1
+    },
+    {
+      "key": "audio_R02",
+      "name": "环启星盘·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/R02_halo_archive.mp3",
+      "duration_sec": 20.52,
+      "file_size_bytes": 123120,
+      "status": 1
+    },
+    {
+      "key": "audio_R03",
+      "name": "曲率仪·三环·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/R03_curvature_gyro.mp3",
+      "duration_sec": 21.5,
+      "file_size_bytes": 129024,
+      "status": 1
+    },
+    {
+      "key": "audio_R04",
+      "name": "棱镜碑·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/R04_prism_obelisk.mp3",
+      "duration_sec": 18.77,
+      "file_size_bytes": 112608,
+      "status": 1
+    },
+    {
+      "key": "audio_R05",
+      "name": "引力锚·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/R05_gravity_anchor.mp3",
+      "duration_sec": 20.18,
+      "file_size_bytes": 121104,
+      "status": 1
+    }
+  ],
+  "artifacts": [
+    {
+      "code": "R01_ZERO_POINT_CORE",
+      "name": "零点核心",
+      "category": "核心装置",
+      "era": "星历 2187",
+      "summary": "悬浮于中央展台的晶体能量核心，据传是整座轨道站的动力起点。",
+      "description": "零点核心是星骸馆的镇馆之宝，也是目前已知唯一一件能在真空中自行维持能量脉动的遗物。\n\n它的外壳由一种尚未命名的半透明晶体构成，内部仿佛封存着一小片缓慢旋转的星云。观测记录显示，核心每十一秒会完成一次轻微的明暗呼吸，与轨道站生命维持系统的节拍完全一致。\n\n在深空探测队的原始日志里，它被描述为“一处尚未被命名的零点”——第一支发现它的小队正是以此为其命名。",
+      "cover_image_path": "/static/images/covers/R01_zero_point_core.webp",
+      "model_path": "/static/models/R01_zero_point_core.glb",
+      "fragment_model_path": "/static/models/R01_zero_point_core_fragments.glb",
+      "audio_key": "audio_R01",
+      "transform": {
+        "position": [
+          0.0,
+          1.6955,
+          -2.5
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.621,
+          0.82,
+          0.622
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 1
+    },
+    {
+      "code": "R02_HALO_ARCHIVE",
+      "name": "环启星盘",
+      "category": "观测仪器",
+      "era": "星历 2140",
+      "summary": "青铜与精钢铸成的星图罗盘，据说能指出“尚未被看见的星辰”所在的方向。",
+      "description": "环启星盘由外层的青铜刻度环、内层的精钢辐环和正中的琥珀色星图核心组成。八根辐条对应八个古老航向，四枚刻度块则标记着空间站的四条主轨道。\n\n传说在星历 2140 年的一次深空跃迁中，星盘的核心曾自行亮起，为迷失的船队指出了一条不存在于任何星图上的航道。\n\n如今它只是安静地悬在展台上方，但每当有人靠近，琥珀色核心总会比平时更亮一些。",
+      "cover_image_path": "/static/images/covers/R02_halo_archive.webp",
+      "model_path": "/static/models/R02_halo_archive.glb",
+      "fragment_model_path": "/static/models/R02_halo_archive_fragments.glb",
+      "audio_key": "audio_R02",
+      "transform": {
+        "position": [
+          5.2,
+          1.4655,
+          2.7
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.81,
+          0.93,
+          0.134
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": true,
+        "click_distance": 5.0
+      },
+      "status": 1,
+      "sort_order": 2
+    },
+    {
+      "code": "R03_CURVATURE_GYRO",
+      "name": "曲率仪·三环",
+      "category": "导航仪器",
+      "era": "星历 2205",
+      "summary": "由三只互相嵌套的钛环与紫晶核心组成的陀螺仪，用于校准曲率航行的方向。",
+      "description": "曲率仪的三只环分别对应航向、俯仰与时间偏移三个维度，彼此以不同的倾角嵌套，中心悬浮着一枚紫罗兰色的多面晶核。\n\n在曲率航行时代，领航员依靠它来判断飞船是否偏离了预定航线；当三环的缺口在某一刻对齐，意味着跃迁窗口已经打开。\n\n陈列于此的这台仪器，是最后一艘退役民用跃迁船“长夜号”留下的导航核心。",
+      "cover_image_path": "/static/images/covers/R03_curvature_gyro.webp",
+      "model_path": "/static/models/R03_curvature_gyro.glb",
+      "fragment_model_path": "/static/models/R03_curvature_gyro_fragments.glb",
+      "audio_key": "audio_R03",
+      "transform": {
+        "position": [
+          -5.2,
+          1.352,
+          2.7
+        ],
+        "rotation": [
+          0.0,
+          15.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.684,
+          0.721,
+          0.623
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": true,
+        "click_distance": 5.0
+      },
+      "status": 1,
+      "sort_order": 3
+    },
+    {
+      "code": "R04_PRISM_OBELISK",
+      "name": "棱镜碑",
+      "category": "能源遗物",
+      "era": "星历 2096",
+      "summary": "六棱紫晶方尖碑，会将照到碑身上的光重新折射成七种颜色的能量流。",
+      "description": "棱镜碑的碑身是一整块六棱紫晶，基座与束带由耐高温的青铜合金包覆，碑身上嵌着一枚发光的符文晶片，与三枚悬浮碎晶形成了某种尚未破解的共振。\n\n实验记录表明，当强光照射碑体时，晶体内部会依次亮起七种颜色，并以极低的热损耗输出能量。\n\n没人知道它是用什么工艺雕琢出来的——这种晶体在已知的任何星球上都未曾被发现。",
+      "cover_image_path": "/static/images/covers/R04_prism_obelisk.webp",
+      "model_path": "/static/models/R04_prism_obelisk.glb",
+      "fragment_model_path": "/static/models/R04_prism_obelisk_fragments.glb",
+      "audio_key": "audio_R04",
+      "transform": {
+        "position": [
+          -5.2,
+          1.471,
+          -7.7
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.582,
+          0.94,
+          0.412
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": true,
+        "click_distance": 5.5
+      },
+      "status": 1,
+      "sort_order": 4
+    },
+    {
+      "code": "R05_GRAVITY_ANCHOR",
+      "name": "引力锚",
+      "category": "轨道构件",
+      "era": "星历 2231",
+      "summary": "沉铁铸就的环形锚具，曾用于固定整座空间站，使其悬停在引力井的边缘。",
+      "description": "引力锚主体是一只厚重的沉铁环，四只黄铜夹块均匀分布在环身，中轴悬垂着一枚翡翠色的能量核。\n\n星历 2231 年，第一批轨道站建设者将它沉入一颗气态巨行星的引力井边缘，用以稳住尚未合拢的站体结构。\n\n任务结束之后，引力锚被回收并送入星骸馆保存。即使已经过去了近百年，它的能量核依然保持着稳定的微光。",
+      "cover_image_path": "/static/images/covers/R05_gravity_anchor.webp",
+      "model_path": "/static/models/R05_gravity_anchor.glb",
+      "fragment_model_path": "/static/models/R05_gravity_anchor_fragments.glb",
+      "audio_key": "audio_R05",
+      "transform": {
+        "position": [
+          5.2,
+          1.4065,
+          -7.7
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.748,
+          0.822,
+          0.73
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": true,
+        "click_distance": 5.5
+      },
+      "status": 1,
+      "sort_order": 5
+    }
+  ]
+}
