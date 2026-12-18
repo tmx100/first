@@ -21,11 +21,11 @@
             <ellipse cx="32" cy="32" rx="29" ry="10" fill="none" stroke="#7fe3ff" stroke-width="1.4" opacity="0.55" transform="rotate(-24 32 32)" />
           </svg>
           <div>
-            <p class="eyebrow">ORBITAL RELIC HALL · 07</p>
-            <h1>星骸馆</h1>
+            <p class="eyebrow">THE ETERNAL NILE · EGYPT</p>
+            <h1>尼罗河展厅</h1>
           </div>
         </div>
-        <p class="brand-sub">线上科幻文物展览馆</p>
+        <p class="brand-sub">古埃及文物线上展厅</p>
         <p class="brand-desc">
           在深空轨道站的中庭里，自由漫游、悬停细看每一件遗落于星海之间的文物。<br />
           选中文物可聆听讲解，按下 <kbd>F</kbd> 将其抬离展台拖拽把玩，也可以亲手击碎它，再一键复原。
@@ -68,7 +68,7 @@
         <div class="panel-head">
           <p class="eyebrow">{{ mode === 'login' ? 'ACCESS TERMINAL' : 'NEW CADET' }}</p>
           <h2>{{ mode === 'login' ? '登录通行证' : '注册新通行证' }}</h2>
-          <p class="panel-sub">{{ mode === 'login' ? '使用你的馆员或访客账号进入星骸馆' : '注册后默认为普通访客，仅可进入展厅参观' }}</p>
+          <p class="panel-sub">{{ mode === 'login' ? '使用你的馆员或访客账号进入尼罗河展厅' : '注册后默认为普通访客，仅可进入展厅参观' }}</p>
         </div>
 
         <div v-if="allowRegister" class="mode-switch">
@@ -115,7 +115,7 @@
           </el-form-item>
 
           <el-button type="primary" size="large" class="submit-btn" :loading="submitting" native-type="submit" @click.prevent="handleSubmit">
-            {{ mode === 'login' ? '进入星骸馆' : '注册并前往登录' }}
+            {{ mode === 'login' ? '进入尼罗河展厅' : '注册并前往登录' }}
             <el-icon class="el-icon--right"><Right /></el-icon>
           </el-button>
         </el-form>

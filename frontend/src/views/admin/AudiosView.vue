@@ -136,7 +136,7 @@
     >
       <el-form ref="dialogFormRef" :model="dialogForm" :rules="dialogRules" label-position="top" @submit.prevent="submitDialog">
         <el-form-item label="语音名称" prop="name">
-          <el-input v-model.trim="dialogForm.name" placeholder="如 零点核心·讲解 / 星骸馆欢迎词" maxlength="100" show-word-limit />
+          <el-input v-model.trim="dialogForm.name" placeholder="如 零点核心·讲解 / 尼罗河展厅欢迎词" maxlength="100" show-word-limit />
         </el-form-item>
 
         <el-form-item label="语音类型" prop="audio_type">

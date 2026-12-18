@@ -10,75 +10,75 @@
   "audios": [
     {
       "key": "guide",
-      "name": "星骸馆·展厅引导语音",
+      "name": "尼罗河的永恒·展厅引导语音",
       "audio_type": "hall_guide",
       "file_path": "/static/audio/hall_guide.mp3",
-      "duration_sec": 44.04,
-      "file_size_bytes": 264240,
+      "duration_sec": 21.67,
+      "file_size_bytes": 130032,
       "status": 1
     },
     {
-      "key": "audio_R01",
-      "name": "零点核心·讲解语音",
+      "key": "audio_E01",
+      "name": "玛雅与梅里特像·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R01_zero_point_core.mp3",
-      "duration_sec": 17.9,
-      "file_size_bytes": 107424,
+      "file_path": "/static/audio/E01_maya_merit.mp3",
+      "duration_sec": 20.47,
+      "file_size_bytes": 122832,
       "status": 1
     },
     {
-      "key": "audio_R02",
-      "name": "环启星盘·讲解语音",
+      "key": "audio_E02",
+      "name": "阿蒙霍特普三世像残件·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R02_halo_archive.mp3",
-      "duration_sec": 20.52,
-      "file_size_bytes": 123120,
+      "file_path": "/static/audio/E02_amenhotep_iii.mp3",
+      "duration_sec": 18.96,
+      "file_size_bytes": 113760,
       "status": 1
     },
     {
-      "key": "audio_R03",
-      "name": "曲率仪·三环·讲解语音",
+      "key": "audio_E03",
+      "name": "普塔赫姆维亚金字塔顶石·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R03_curvature_gyro.mp3",
-      "duration_sec": 21.5,
-      "file_size_bytes": 129024,
+      "file_path": "/static/audio/E03_pyramidion.mp3",
+      "duration_sec": 19.13,
+      "file_size_bytes": 114768,
       "status": 1
     },
     {
-      "key": "audio_R04",
-      "name": "棱镜碑·讲解语音",
+      "key": "audio_E04",
+      "name": "塞赫麦特女神像·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R04_prism_obelisk.mp3",
-      "duration_sec": 18.77,
-      "file_size_bytes": 112608,
+      "file_path": "/static/audio/E04_sekhmet.mp3",
+      "duration_sec": 16.97,
+      "file_size_bytes": 101808,
       "status": 1
     },
     {
-      "key": "audio_R05",
-      "name": "引力锚·讲解语音",
+      "key": "audio_E05",
+      "name": "托特神狒狒石像·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R05_gravity_anchor.mp3",
-      "duration_sec": 20.18,
-      "file_size_bytes": 121104,
+      "file_path": "/static/audio/E05_thoth_baboon.mp3",
+      "duration_sec": 20.45,
+      "file_size_bytes": 122688,
       "status": 1
     }
   ],
   "artifacts": [
     {
-      "code": "R01_ZERO_POINT_CORE",
-      "name": "零点核心",
-      "category": "核心装置",
-      "era": "星历 2187",
-      "summary": "悬浮于中央展台的晶体能量核心，据传是整座轨道站的动力起点。",
-      "description": "零点核心是星骸馆的镇馆之宝，也是目前已知唯一一件能在真空中自行维持能量脉动的遗物。\n\n它的外壳由一种尚未命名的半透明晶体构成，内部仿佛封存着一小片缓慢旋转的星云。观测记录显示，核心每十一秒会完成一次轻微的明暗呼吸，与轨道站生命维持系统的节拍完全一致。\n\n在深空探测队的原始日志里，它被描述为“一处尚未被命名的零点”——第一支发现它的小队正是以此为其命名。",
-      "cover_image_path": "/static/images/covers/R01_zero_point_core.webp",
-      "model_path": "/static/models/R01_zero_point_core.glb",
-      "fragment_model_path": "/static/models/R01_zero_point_core_fragments.glb",
-      "audio_key": "audio_R01",
+      "code": "E01_MAYA_MERIT",
+      "name": "玛雅与梅里特像",
+      "category": "王",
+      "era": "古埃及 新王国时期",
+      "summary": "古埃及贵族夫妇的合葬雕像，神情安详，寄托着来世相伴的祈愿。",
+      "description": "玛雅与梅里特像是一组古埃及贵族夫妇的雕像。丈夫玛雅身着祭祀服饰，妻子梅里特依偎身旁，两人神情安详、姿态亲密。\n\n这类夫妻像常立于墓室之中，既展示逝者生前的身份与地位，也表达古埃及人对家庭与来世相伴的美好祈愿。在他们的信仰里，死亡并非终点，而是通往永恒另一端的起点。\n\n藏品由荷兰国家古物博物馆收藏，三维扫描模型来自 Sketchfab 公共领域资源。",
+      "cover_image_path": null,
+      "model_path": "/static/models/E01_maya_merit.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_E01",
       "transform": {
         "position": [
           0.0,
-          1.6955,
+          1.25,
           -2.5
         ],
         "rotation": [
@@ -90,9 +90,9 @@
       },
       "collider": {
         "size": [
-          0.621,
-          0.82,
-          0.622
+          0.8,
+          1.75,
+          0.8
         ],
         "offset": [
           0.0,
@@ -102,27 +102,27 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
+        "fracturable": false,
         "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 1
     },
     {
-      "code": "R02_HALO_ARCHIVE",
-      "name": "环启星盘",
-      "category": "观测仪器",
-      "era": "星历 2140",
-      "summary": "青铜与精钢铸成的星图罗盘，据说能指出“尚未被看见的星辰”所在的方向。",
-      "description": "环启星盘由外层的青铜刻度环、内层的精钢辐环和正中的琥珀色星图核心组成。八根辐条对应八个古老航向，四枚刻度块则标记着空间站的四条主轨道。\n\n传说在星历 2140 年的一次深空跃迁中，星盘的核心曾自行亮起，为迷失的船队指出了一条不存在于任何星图上的航道。\n\n如今它只是安静地悬在展台上方，但每当有人靠近，琥珀色核心总会比平时更亮一些。",
-      "cover_image_path": "/static/images/covers/R02_halo_archive.webp",
-      "model_path": "/static/models/R02_halo_archive.glb",
-      "fragment_model_path": "/static/models/R02_halo_archive_fragments.glb",
-      "audio_key": "audio_R02",
+      "code": "E02_AMENHOTEP_III",
+      "name": "阿蒙霍特普三世像残件",
+      "category": "王",
+      "era": "古埃及 新王国·十八王朝",
+      "summary": "繁荣时代的法老雕像残件，虽已残损，仍见当年宏伟雕工与王者威严。",
+      "description": "阿蒙霍特普三世统治于公元前十四世纪，是古埃及新王国时期最繁荣的法老之一。他在位期间，埃及的国力、建筑与艺术都达到顶峰。\n\n这件雕像虽只余残件，却依然能让人窥见当年的宏伟雕工与王者气度。法老像通常以坚硬的石材雕成，用来彰显王权的永恒与不可动摇。\n\n藏品由爱尔兰亨特博物馆收藏，三维扫描模型来自 Sketchfab 公共领域资源。",
+      "cover_image_path": null,
+      "model_path": "/static/models/E02_amenhotep_iii.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_E02",
       "transform": {
         "position": [
           5.2,
-          1.4655,
+          1.25,
           2.7
         ],
         "rotation": [
@@ -134,9 +134,9 @@
       },
       "collider": {
         "size": [
-          0.81,
-          0.93,
-          0.134
+          0.8,
+          1.55,
+          0.8
         ],
         "offset": [
           0.0,
@@ -146,41 +146,41 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.0
+        "fracturable": false,
+        "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 2
     },
     {
-      "code": "R03_CURVATURE_GYRO",
-      "name": "曲率仪·三环",
-      "category": "导航仪器",
-      "era": "星历 2205",
-      "summary": "由三只互相嵌套的钛环与紫晶核心组成的陀螺仪，用于校准曲率航行的方向。",
-      "description": "曲率仪的三只环分别对应航向、俯仰与时间偏移三个维度，彼此以不同的倾角嵌套，中心悬浮着一枚紫罗兰色的多面晶核。\n\n在曲率航行时代，领航员依靠它来判断飞船是否偏离了预定航线；当三环的缺口在某一刻对齐，意味着跃迁窗口已经打开。\n\n陈列于此的这台仪器，是最后一艘退役民用跃迁船“长夜号”留下的导航核心。",
-      "cover_image_path": "/static/images/covers/R03_curvature_gyro.webp",
-      "model_path": "/static/models/R03_curvature_gyro.glb",
-      "fragment_model_path": "/static/models/R03_curvature_gyro_fragments.glb",
-      "audio_key": "audio_R03",
+      "code": "E03_PYRAMIDION",
+      "name": "普塔赫姆维亚金字塔顶石",
+      "category": "王",
+      "era": "古埃及 新王国时期",
+      "summary": "金字塔顶端的四棱锥顶石，象征太阳升起与法老的通天之路。",
+      "description": "金字塔顶石位于金字塔的最顶端，通常由整块石材雕成并镀以金箔，在阳光下熠熠生辉。它被称为“奔奔石”，象征太阳初次升起的地方。\n\n古埃及人相信，法老的灵魂可以沿着阳光攀升，与太阳神拉合一，从而获得永恒的生命。这块顶石以墓主人普塔赫姆维亚命名，是他通往永生的象征。\n\n藏品由荷兰国家古物博物馆收藏，三维扫描模型来自 Sketchfab 公共领域资源。",
+      "cover_image_path": null,
+      "model_path": "/static/models/E03_pyramidion.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_E03",
       "transform": {
         "position": [
           -5.2,
-          1.352,
+          1.25,
           2.7
         ],
         "rotation": [
           0.0,
-          15.0,
+          0.0,
           0.0
         ],
         "scale": 1.0
       },
       "collider": {
         "size": [
-          0.684,
-          0.721,
-          0.623
+          0.8,
+          0.95,
+          0.8
         ],
         "offset": [
           0.0,
@@ -190,27 +190,27 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.0
+        "fracturable": false,
+        "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 3
     },
     {
-      "code": "R04_PRISM_OBELISK",
-      "name": "棱镜碑",
-      "category": "能源遗物",
-      "era": "星历 2096",
-      "summary": "六棱紫晶方尖碑，会将照到碑身上的光重新折射成七种颜色的能量流。",
-      "description": "棱镜碑的碑身是一整块六棱紫晶，基座与束带由耐高温的青铜合金包覆，碑身上嵌着一枚发光的符文晶片，与三枚悬浮碎晶形成了某种尚未破解的共振。\n\n实验记录表明，当强光照射碑体时，晶体内部会依次亮起七种颜色，并以极低的热损耗输出能量。\n\n没人知道它是用什么工艺雕琢出来的——这种晶体在已知的任何星球上都未曾被发现。",
-      "cover_image_path": "/static/images/covers/R04_prism_obelisk.webp",
-      "model_path": "/static/models/R04_prism_obelisk.glb",
-      "fragment_model_path": "/static/models/R04_prism_obelisk_fragments.glb",
-      "audio_key": "audio_R04",
+      "code": "E04_SEKHMET",
+      "name": "塞赫麦特女神像",
+      "category": "神",
+      "era": "古埃及 后期埃及",
+      "summary": "狮首人身的战争与治愈女神，既守护法老，也掌管瘟疫与医药。",
+      "description": "塞赫麦特是狮首人身的女神，兼具战争与治愈两种神性。她是法老的守护者，在战场上以烈火惩罚敌人；同时她也是医神，掌管瘟疫与药物的力量。\n\n传说中，塞赫麦特曾奉太阳神拉之命惩罚人类，几乎将世人毁灭殆尽，最终被巧妙安抚才停息怒火。这一故事体现了古埃及人对自然力量既敬畏又依赖的复杂情感。\n\n藏品由明尼阿波利斯艺术学院收藏，三维扫描模型来自 Sketchfab 公共领域资源。",
+      "cover_image_path": null,
+      "model_path": "/static/models/E04_sekhmet.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_E04",
       "transform": {
         "position": [
           -5.2,
-          1.471,
+          1.25,
           -7.7
         ],
         "rotation": [
@@ -222,9 +222,9 @@
       },
       "collider": {
         "size": [
-          0.582,
-          0.94,
-          0.412
+          0.8,
+          1.5,
+          0.8
         ],
         "offset": [
           0.0,
@@ -234,27 +234,27 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.5
+        "fracturable": false,
+        "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 4
     },
     {
-      "code": "R05_GRAVITY_ANCHOR",
-      "name": "引力锚",
-      "category": "轨道构件",
-      "era": "星历 2231",
-      "summary": "沉铁铸就的环形锚具，曾用于固定整座空间站，使其悬停在引力井的边缘。",
-      "description": "引力锚主体是一只厚重的沉铁环，四只黄铜夹块均匀分布在环身，中轴悬垂着一枚翡翠色的能量核。\n\n星历 2231 年，第一批轨道站建设者将它沉入一颗气态巨行星的引力井边缘，用以稳住尚未合拢的站体结构。\n\n任务结束之后，引力锚被回收并送入星骸馆保存。即使已经过去了近百年，它的能量核依然保持着稳定的微光。",
-      "cover_image_path": "/static/images/covers/R05_gravity_anchor.webp",
-      "model_path": "/static/models/R05_gravity_anchor.glb",
-      "fragment_model_path": "/static/models/R05_gravity_anchor_fragments.glb",
-      "audio_key": "audio_R05",
+      "code": "E05_THOTH_BABOON",
+      "name": "托特神狒狒石像",
+      "category": "神",
+      "era": "古埃及",
+      "summary": "智慧与书写之神的狒狒形象，象征知识、秩序与亡灵审判。",
+      "description": "托特是古埃及的智慧与书写之神，常以狒狒或朱鹮的形象出现。他被尊为文字的发明者，也是诸神的书记官，负责记录世间万物。\n\n在亡灵审判的场景中，托特手持天平，记录死者心脏与真理羽毛的称量结果，决定其能否获得永生。因此，狒狒形象的托特像既象征知识，也象征公正与秩序。\n\n藏品由爱尔兰亨特博物馆收藏，三维扫描模型来自 Sketchfab 公共领域资源。",
+      "cover_image_path": null,
+      "model_path": "/static/models/E05_thoth_baboon.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_E05",
       "transform": {
         "position": [
           5.2,
-          1.4065,
+          1.25,
           -7.7
         ],
         "rotation": [
@@ -266,9 +266,9 @@
       },
       "collider": {
         "size": [
-          0.748,
-          0.822,
-          0.73
+          0.8,
+          1.35,
+          0.8
         ],
         "offset": [
           0.0,
@@ -278,8 +278,8 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.5
+        "fracturable": false,
+        "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 5

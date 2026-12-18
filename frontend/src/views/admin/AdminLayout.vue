@@ -8,7 +8,7 @@
           <polygon points="32,17 44,24 45,39 32,48 19,39 20,24" fill="#46c8ff" opacity="0.9" />
         </svg>
         <div>
-          <strong>星骸馆</strong>
+          <strong>尼罗河展厅</strong>
           <span>馆长控制台</span>
         </div>
       </div>

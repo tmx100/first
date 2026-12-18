@@ -30,7 +30,7 @@
               <el-input v-model.trim="form.category" placeholder="如 核心装置 / 能源遗物" maxlength="50" />
             </el-form-item>
             <el-form-item label="年代" prop="era">
-              <el-input v-model.trim="form.era" placeholder="如 星历 2187" maxlength="50" />
+              <el-input v-model.trim="form.era" placeholder="如 新王国时期" maxlength="50" />
             </el-form-item>
           </div>
 

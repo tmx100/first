@@ -39,7 +39,7 @@ async def lifespan(_: FastAPI):
     except Exception as exc:  # 给出可操作的错误提示，方便排查数据库配置
         logger.exception("数据库初始化失败")
         raise RuntimeError(
-            "数据库初始化失败：请确认 MySQL 已启动、数据库已创建，且 backend/.env 中 DATABASE_URL 正确。"
+            "数据库初始化失败：请检查 backend/.env 中 DATABASE_URL 配置（SQLite 需保证目录可写），MySQL 需确认服务已启动且库已创建。"
         ) from exc
     yield
 

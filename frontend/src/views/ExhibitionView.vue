@@ -22,8 +22,8 @@
             </div>
           </template>
           <template v-else>
-            <p class="eyebrow">ENTERING ORBITAL RELIC HALL</p>
-            <h2>正在接入「星骸馆 · 轨道展厅 07」</h2>
+            <p class="eyebrow">ENTERING THE ETERNAL NILE</p>
+            <h2>正在接入「尼罗河的永恒 · 古埃及文物展」</h2>
             <div class="progress-track">
               <div class="progress-fill" :style="{ width: `${Math.round(progress * 100)}%` }"></div>
             </div>
@@ -250,7 +250,7 @@
     </div>
 
     <!-- ============ 参观指南 ============ -->
-    <el-dialog v-model="helpVisible" title="参观指南 · 星骸馆" width="580px" append-to-body>
+    <el-dialog v-model="helpVisible" title="参观指南 · 尼罗河的永恒" width="580px" append-to-body>
       <div class="help-grid">
         <div class="help-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>前后左右移动（方向键同样可用），<kbd>Shift</kbd> 加速</span></div>
         <div class="help-row"><kbd>鼠标</kbd><span>点击画面锁定鼠标自由转向；按 <kbd>Esc</kbd> 释放鼠标以点击按钮</span></div>
@@ -348,7 +348,7 @@ let unmounted = false
 const toastTimers = new Map<number, number>()
 
 // ------------------------------ 计算属性 ------------------------------
-const hallName = computed(() => sceneData.value?.hall.name || '星骸馆 · 轨道展厅 07')
+const hallName = computed(() => sceneData.value?.hall.name || '尼罗河的永恒 · 古埃及文物展')
 const guideAvailable = computed(() => Boolean(sceneData.value?.hall_guide) && guideState.available)
 const hoveredArtifact = computed<ArtifactInfo | null>(() => {
   if (hoveredId.value === null) return null

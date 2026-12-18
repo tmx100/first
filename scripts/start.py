@@ -31,6 +31,15 @@ BACKEND_PORT = 8000
 FRONTEND_PORT = 5173
 HEALTH_URL = f"http://127.0.0.1:{BACKEND_PORT}/api/v1/health"
 
+# 国内镜像源（清华 PyPI / 淘宝 npm），加速依赖下载；可用环境变量覆盖
+PIP_INDEX = os.environ.get("PIP_INDEX_URL", "https://pypi.tuna.tsinghua.edu.cn/simple")
+NPM_REGISTRY = os.environ.get("NPM_REGISTRY", "https://registry.npmmirror.com")
+
+
+def pip_install_cmd(py: Path, *args: str) -> list[str]:
+    """带国内镜像的 pip install 命令。"""
+    return [str(py), "-m", "pip", "install", "-i", PIP_INDEX, *args]
+
 
 def say(text: str = "") -> None:
     """统一输出（assumes stdout 已配置为 UTF-8，避免中文在 GBK 控制台乱码）。"""
@@ -108,30 +117,54 @@ def ensure_env_file() -> None:
     say("    已由 .env.example 生成 backend/.env（如需改数据库账号请编辑该文件后重跑）。")
 
 
-def ensure_venv_and_deps(reinstall: bool = False) -> Path:
-    step("检查后端 Python 虚拟环境与依赖")
-    py = venv_python()
-    if reinstall and py.exists():
-        py.unlink()  # 仅删除入口以触发重建判断，不递归删除目录
-    if not py.exists():
-        if (BACKEND / ".venv").exists():
-            # 目录在但入口缺失（例如换平台/安装中断），删除后重建
-            shutil.rmtree(BACKEND / ".venv", ignore_errors=True)
-        say("    未发现 backend/.venv，正在创建虚拟环境并安装依赖（首次约 1~3 分钟）…")
-        run([sys.executable, "-m", "venv", str(BACKEND / ".venv")], ROOT, "创建 Python 虚拟环境")
-        run([str(py), "-m", "pip", "install", "-r", str(BACKEND / "requirements.txt")], BACKEND, "安装后端依赖")
-
-    # 依赖自检：缺少任一核心包则补装
+def deps_ready(py: Path) -> bool:
+    """探测该 Python 是否已装齐后端核心依赖（pymysql 仅 MySQL 需要）。"""
     probe = subprocess.run(
-        [str(py), "-c", "import fastapi, uvicorn, sqlalchemy, pymysql, jwt, bcrypt, PIL, mutagen"],
+        [str(py), "-c", "import fastapi, uvicorn, sqlalchemy, jwt, bcrypt, PIL, mutagen"],
         cwd=str(BACKEND),
         capture_output=True,
     )
-    if probe.returncode != 0 or reinstall:
-        say("    缺少后端依赖，正在安装 requirements.txt …")
-        run([str(py), "-m", "pip", "install", "-r", str(BACKEND / "requirements.txt")], BACKEND, "安装后端依赖")
+    return probe.returncode == 0
+
+
+def ensure_venv_and_deps(reinstall: bool = False) -> Path:
+    """优先复用已有环境（系统/anaconda Python）→ 再试 .venv → 最后才新建。
+
+    避免每次启动都为一个空 .venv 用默认源重下一整套依赖。
+    """
+    step("检查后端 Python 环境与依赖")
+    vpy = venv_python()
+
+    def try_use(py: Path) -> Path | None:
+        if deps_ready(py):
+            say(f"    依赖就绪，复用现有环境：{py}")
+            return py
+        return None
+
+    # 1) --reinstall 时跳过复用，强制走重建/补装
+    if not reinstall:
+        hit = try_use(Path(sys.executable))   # 当前运行 start.py 的解释器（双击多为 anaconda/系统 python）
+        if hit:
+            return hit
+        if vpy.exists():
+            hit = try_use(vpy)
+            if hit:
+                return hit
+
+    # 2) 让 .venv 可用（不存在则建），后续装依赖都装进它
+    if not vpy.exists():
+        if (BACKEND / ".venv").exists():
+            shutil.rmtree(BACKEND / ".venv", ignore_errors=True)
+        say("    正在创建虚拟环境 backend/.venv …")
+        run([sys.executable, "-m", "venv", str(BACKEND / ".venv")], ROOT, "创建 Python 虚拟环境")
+    py = vpy
+
+    # 3) 缺依赖则用清华源补装
+    if not deps_ready(py) or reinstall:
+        say("    依赖不全，使用清华源安装 requirements.txt（已下过的会自动跳过）…")
+        run(pip_install_cmd(py, "-r", str(BACKEND / "requirements.txt")), BACKEND, "安装后端依赖")
     else:
-        say("    虚拟环境与后端依赖就绪。")
+        say("    虚拟环境依赖就绪。")
     return py
 
 
