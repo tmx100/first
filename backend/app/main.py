@@ -145,6 +145,6 @@ else:
     async def root_info():
         return {
             "code": 0,
-            "message": "星骸馆 API 正在运行",
+            "message": "港通天下 API 正在运行",
             "data": {"docs": "/docs", "api_prefix": api},
         }

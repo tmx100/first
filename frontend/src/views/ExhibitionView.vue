@@ -23,7 +23,7 @@
           </template>
           <template v-else>
             <p class="eyebrow">ENTERING ORBITAL RELIC HALL</p>
-            <h2>正在接入「星骸馆 · 轨道展厅 07」</h2>
+            <h2>正在接入「港通天下 · 海洋文明叙事展厅」</h2>
             <div class="progress-track">
               <div class="progress-fill" :style="{ width: `${Math.round(progress * 100)}%` }"></div>
             </div>
@@ -42,7 +42,7 @@
         </svg>
         <div class="brand-text">
           <strong>{{ hallName }}</strong>
-          <span class="mono">{{ sceneData?.scene_version || '—' }} · 在线文物 {{ sceneData?.artifacts.length ?? 0 }} 件</span>
+          <span class="mono">{{ sceneData?.scene_version || '—' }} · 在线文物 {{ sceneData?.artifacts.length ?? 0 }} 件 · {{ lightingMode === 'exhibition' ? '展陈射灯' : '常规照明' }}</span>
         </div>
       </div>
 
@@ -67,9 +67,14 @@
     </header>
 
     <!-- ============ 准星（指针锁定时） ============ -->
-    <div v-show="phase === 'exploring' && locked && heldId === null" class="crosshair" :class="{ active: hoveredArtifact !== null }">
+    <div
+      v-show="phase === 'exploring' && locked && heldId === null"
+      class="crosshair"
+      :class="{ active: hoveredArtifact !== null || switchHovered }"
+    >
       <span class="cross-dot"></span>
       <span v-if="hoveredArtifact" class="cross-label glass">{{ hoveredArtifact.name }} · 左键查看</span>
+      <span v-else-if="switchHovered" class="cross-label glass">展厅灯光开关 · 左键{{ lightingMode === 'exhibition' ? '恢复基础照明' : '仅留展陈射灯' }}</span>
     </div>
 
     <!-- ============ 语音被浏览器拦截提示 ============ -->
@@ -236,7 +241,7 @@
       <template v-if="xr.presenting">VR 模式：手柄摇杆移动 · 扳机选中文物</template>
       <template v-else-if="heldId !== null">手持模式：移动鼠标拖动文物 · 滚轮调节远近 · 松开 <kbd>F</kbd> 或点击左键放下</template>
       <template v-else-if="locked"><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 加速 · 鼠标转向 · 左键查看文物 · <kbd>F</kbd> 拾取 · <kbd>Esc</kbd> 释放鼠标</template>
-      <template v-else><kbd>WASD</kbd> 移动 · 点击空白处锁定鼠标漫游 · 点击文物查看 · <kbd>F</kbd> 拾取 · <kbd>Shift</kbd> 加速</template>
+      <template v-else><kbd>WASD</kbd> 移动 · 点击文物查看 · <kbd>F</kbd> 拾取 · <kbd>Shift</kbd> 加速 · 入口墙面的灯光开关可切换展陈射灯</template>
     </div>
 
     <!-- ============ 提示消息 ============ -->
@@ -250,7 +255,7 @@
     </div>
 
     <!-- ============ 参观指南 ============ -->
-    <el-dialog v-model="helpVisible" title="参观指南 · 星骸馆" width="580px" append-to-body>
+    <el-dialog v-model="helpVisible" title="参观指南 · 港通天下" width="580px" append-to-body>
       <div class="help-grid">
         <div class="help-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>前后左右移动（方向键同样可用），<kbd>Shift</kbd> 加速</span></div>
         <div class="help-row"><kbd>鼠标</kbd><span>点击画面锁定鼠标自由转向；按 <kbd>Esc</kbd> 释放鼠标以点击按钮</span></div>
@@ -258,6 +263,7 @@
         <div class="help-row"><kbd>F</kbd><span>按下拾取选中文物，按住期间移动鼠标拖动、滚轮调节远近，<strong>松开 F 即放下</strong>（也可点击左键或按钮放下）</span></div>
         <div class="help-row"><kbd>B</kbd><span>破坏选中文物：碎裂成多块并飞散落地（预切碎片 / Voronoi 实时碎裂）</span></div>
         <div class="help-row"><kbd>R</kbd><span>重置选中文物（未选中时重置全部）：恢复完整模型与初始位置</span></div>
+        <div class="help-row"><kbd>开关</kbd><span>入口主墙右侧（导览屏旁）的“展厅灯光”开关：按下关闭基础照明，只留掠射浮雕墙与文物的暖色展陈射灯；再次按下恢复常规照明</span></div>
         <div class="help-row"><kbd>M</kbd><span>静音 / 恢复声音；引导语音与讲解语音互不重叠</span></div>
         <div class="help-row"><kbd>VR</kbd><span>设备支持 WebXR 时可点击右上角“进入 VR”，使用头显与手柄参观（需 HTTPS 或 localhost）</span></div>
       </div>
@@ -300,7 +306,7 @@ import { exhibitionApi } from '../api'
 import { useAuthStore } from '../stores/auth'
 import type { ArtifactInfo, SceneData } from '../types'
 import { MuseumEngine } from '../three/MuseumEngine'
-import type { EngineCallbacks, PerfInfo, ToastType, XrState } from '../three/types'
+import type { EngineCallbacks, LightingMode, PerfInfo, ToastType, XrState } from '../three/types'
 
 type Phase = 'loading' | 'ready' | 'exploring' | 'error'
 
@@ -328,6 +334,10 @@ const fracturedIds = ref<number[]>([])
 const locked = ref(false)
 const guideBlocked = ref(false)
 const helpVisible = ref(false)
+/** 展厅照明模式：常规暖光 / 仅展陈射灯（由墙面灯光开关切换） */
+const lightingMode = ref<LightingMode>('normal')
+/** 准星是否指向墙面灯光开关 */
+const switchHovered = ref(false)
 const toasts = ref<ToastItem[]>([])
 /** 画质提示：检测到软件渲染（未开硬件加速）或自动降低分辨率时显示，可手动关闭 */
 const perfTip = ref<{ kind: 'software' | 'scaled'; text: string } | null>(null)
@@ -348,7 +358,7 @@ let unmounted = false
 const toastTimers = new Map<number, number>()
 
 // ------------------------------ 计算属性 ------------------------------
-const hallName = computed(() => sceneData.value?.hall.name || '星骸馆 · 轨道展厅 07')
+const hallName = computed(() => sceneData.value?.hall.name || '港通天下 · 海洋文明叙事展厅')
 const guideAvailable = computed(() => Boolean(sceneData.value?.hall_guide) && guideState.available)
 const hoveredArtifact = computed<ArtifactInfo | null>(() => {
   if (hoveredId.value === null) return null
@@ -459,6 +469,18 @@ const callbacks: EngineCallbacks = {
     xr.presenting = state.presenting
   },
   onToast: (message, type) => pushToast(message, type),
+  onLightingChange: (mode) => {
+    lightingMode.value = mode
+    pushToast(
+      mode === 'exhibition'
+        ? '已按下展厅灯光开关：基础照明关闭，只留掠射浮雕与文物的展陈射灯'
+        : '已恢复展厅基础照明',
+      'info',
+    )
+  },
+  onSwitchHoverChange: (hovered) => {
+    switchHovered.value = hovered
+  },
   onPerfChange: (info: PerfInfo) => handlePerfChange(info),
 }
 

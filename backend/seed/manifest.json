@@ -1,98 +1,72 @@
 {
   "hall": {
+    "name": "港通天下 · 海洋文明叙事展厅",
     "model_url": "/static/models/hall.glb",
     "spawn": [
       0.0,
       0.0,
-      7.2
+      9.3
     ]
   },
   "audios": [
     {
       "key": "guide",
-      "name": "星骸馆·展厅引导语音",
+      "name": "港通天下 · 展厅引导语音",
       "audio_type": "hall_guide",
       "file_path": "/static/audio/hall_guide.mp3",
-      "duration_sec": 44.04,
-      "file_size_bytes": 264240,
+      "duration_sec": 61.51,
+      "file_size_bytes": 369072,
       "status": 1
     },
     {
-      "key": "audio_R01",
-      "name": "零点核心·讲解语音",
+      "key": "audio_CN01",
+      "name": "战国·羽人划船纹青铜缶·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R01_zero_point_core.mp3",
-      "duration_sec": 17.9,
-      "file_size_bytes": 107424,
+      "file_path": "/static/audio/CN01_feather_boat_fou.mp3",
+      "duration_sec": 28.7,
+      "file_size_bytes": 172224,
       "status": 1
     },
     {
-      "key": "audio_R02",
-      "name": "环启星盘·讲解语音",
+      "key": "audio_SS02",
+      "name": "南宋·金叶子·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/R02_halo_archive.mp3",
-      "duration_sec": 20.52,
-      "file_size_bytes": 123120,
-      "status": 1
-    },
-    {
-      "key": "audio_R03",
-      "name": "曲率仪·三环·讲解语音",
-      "audio_type": "artifact",
-      "file_path": "/static/audio/R03_curvature_gyro.mp3",
-      "duration_sec": 21.5,
-      "file_size_bytes": 129024,
-      "status": 1
-    },
-    {
-      "key": "audio_R04",
-      "name": "棱镜碑·讲解语音",
-      "audio_type": "artifact",
-      "file_path": "/static/audio/R04_prism_obelisk.mp3",
-      "duration_sec": 18.77,
-      "file_size_bytes": 112608,
-      "status": 1
-    },
-    {
-      "key": "audio_R05",
-      "name": "引力锚·讲解语音",
-      "audio_type": "artifact",
-      "file_path": "/static/audio/R05_gravity_anchor.mp3",
-      "duration_sec": 20.18,
-      "file_size_bytes": 121104,
+      "file_path": "/static/audio/SS02_gold_leaf.mp3",
+      "duration_sec": 31.2,
+      "file_size_bytes": 187200,
       "status": 1
     }
   ],
   "artifacts": [
     {
-      "code": "R01_ZERO_POINT_CORE",
-      "name": "零点核心",
-      "category": "核心装置",
-      "era": "星历 2187",
-      "summary": "悬浮于中央展台的晶体能量核心，据传是整座轨道站的动力起点。",
-      "description": "零点核心是星骸馆的镇馆之宝，也是目前已知唯一一件能在真空中自行维持能量脉动的遗物。\n\n它的外壳由一种尚未命名的半透明晶体构成，内部仿佛封存着一小片缓慢旋转的星云。观测记录显示，核心每十一秒会完成一次轻微的明暗呼吸，与轨道站生命维持系统的节拍完全一致。\n\n在深空探测队的原始日志里，它被描述为“一处尚未被命名的零点”——第一支发现它的小队正是以此为其命名。",
-      "cover_image_path": "/static/images/covers/R01_zero_point_core.webp",
-      "model_path": "/static/models/R01_zero_point_core.glb",
-      "fragment_model_path": "/static/models/R01_zero_point_core_fragments.glb",
-      "audio_key": "audio_R01",
+      "code": "CN01_FEATHER_BOAT_FOU",
+      "name": "战国·羽人划船纹青铜缶",
+      "category": "青铜礼器",
+      "era": "战国",
+      "summary": "战国青铜盛酒礼器，鼓腹带盖、圈足外撇，腹部环饰四组羽人划船纹与鱼纹。",
+      "description": "青铜缶是战国时期流行的盛酒礼器，也常作宴飨时的击节乐器。此缶通高 37.8 厘米，口径 23.6 厘米，腹径 50.5 厘米，底径 25.5 厘米。器身圆盖居中，盖上立环钮；鼓腹饱满，两侧对称铸有铺首衔环耳，圈足外撇，线条自上而下收放有致。\n\n腹部最醒目的是环体一周的四组羽人划船纹：舟船狭长，首尾翘起，头戴羽饰的划手列坐其间，姿态整齐；舟间以鱼纹相隔，上下界以数道弦纹。这类纹饰在战国青铜器上多见于南方水泽地区，被认为与祭祀竞渡、水上劳作等场景相关。\n\n本件文物以 Blender 参数化建模：器身、器盖、盖钮与铺首衔环为实体几何，纹饰则通过底色贴图与法线贴图呈现，以便在 Web 端保持轻量。",
+      "cover_image_path": "/static/images/covers/CN01_feather_boat_fou.webp",
+      "model_path": "/static/models/CN01_feather_boat_fou.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_CN01",
       "transform": {
         "position": [
-          0.0,
-          1.6955,
-          -2.5
+          7.7986,
+          1.099,
+          4.077
         ],
         "rotation": [
           0.0,
-          0.0,
+          -117.6,
           0.0
         ],
         "scale": 1.0
       },
       "collider": {
         "size": [
-          0.621,
-          0.82,
-          0.622
+          0.462,
+          0.348,
+          0.444
         ],
         "offset": [
           0.0,
@@ -109,34 +83,34 @@
       "sort_order": 1
     },
     {
-      "code": "R02_HALO_ARCHIVE",
-      "name": "环启星盘",
-      "category": "观测仪器",
-      "era": "星历 2140",
-      "summary": "青铜与精钢铸成的星图罗盘，据说能指出“尚未被看见的星辰”所在的方向。",
-      "description": "环启星盘由外层的青铜刻度环、内层的精钢辐环和正中的琥珀色星图核心组成。八根辐条对应八个古老航向，四枚刻度块则标记着空间站的四条主轨道。\n\n传说在星历 2140 年的一次深空跃迁中，星盘的核心曾自行亮起，为迷失的船队指出了一条不存在于任何星图上的航道。\n\n如今它只是安静地悬在展台上方，但每当有人靠近，琥珀色核心总会比平时更亮一些。",
-      "cover_image_path": "/static/images/covers/R02_halo_archive.webp",
-      "model_path": "/static/models/R02_halo_archive.glb",
-      "fragment_model_path": "/static/models/R02_halo_archive_fragments.glb",
-      "audio_key": "audio_R02",
+      "code": "SS02_GOLD_LEAF",
+      "name": "南宋·金叶子",
+      "category": "金银货币",
+      "era": "南宋",
+      "summary": "南宋黄金货币，薄金片折叠成长条、五片错落叠放，表面满布褶皱并钤「陈二郎十分金」戳记。",
+      "description": "金叶子是南宋时期通行的一种黄金货币。它由极薄的金片折叠成长条，多片错落叠放；单片长 10.40 厘米、宽 2.52 厘米，折叠多层后厚约 0.09 厘米。\n\n金片正面满布锤揲与揉折留下的细密褶皱，顶角折向背面形成折角，左侧留有一道折边缝；片上钤盖竖排戳记「陈二郎十分金」，标明金银铺号与成色。金叶子便于随身携带与分割支付，多用于大宗贸易和远途结算，是南宋海外贸易繁荣的实物见证。\n\n本件文物以 Blender 参数化建模：五片薄壳网格承担错落叠放与折角，褶皱、戳记与折边缝由 2048×2048 五列贴图图集（底色 / 法线 / 粗糙金属度）呈现，以便在 Web 端保持轻量。",
+      "cover_image_path": "/static/images/covers/SS02_gold_leaf.webp",
+      "model_path": "/static/models/SS02_gold_leaf.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_SS02",
       "transform": {
         "position": [
-          5.2,
-          1.4655,
-          2.7
+          8.3598,
+          0.9662,
+          -2.7485
         ],
         "rotation": [
           0.0,
-          0.0,
+          -71.8,
           0.0
         ],
         "scale": 1.0
       },
       "collider": {
         "size": [
-          0.81,
-          0.93,
-          0.134
+          0.075,
+          0.103,
+          0.024
         ],
         "offset": [
           0.0,
@@ -147,142 +121,10 @@
       "interact": {
         "pickable": true,
         "fracturable": true,
-        "click_distance": 5.0
+        "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 2
-    },
-    {
-      "code": "R03_CURVATURE_GYRO",
-      "name": "曲率仪·三环",
-      "category": "导航仪器",
-      "era": "星历 2205",
-      "summary": "由三只互相嵌套的钛环与紫晶核心组成的陀螺仪，用于校准曲率航行的方向。",
-      "description": "曲率仪的三只环分别对应航向、俯仰与时间偏移三个维度，彼此以不同的倾角嵌套，中心悬浮着一枚紫罗兰色的多面晶核。\n\n在曲率航行时代，领航员依靠它来判断飞船是否偏离了预定航线；当三环的缺口在某一刻对齐，意味着跃迁窗口已经打开。\n\n陈列于此的这台仪器，是最后一艘退役民用跃迁船“长夜号”留下的导航核心。",
-      "cover_image_path": "/static/images/covers/R03_curvature_gyro.webp",
-      "model_path": "/static/models/R03_curvature_gyro.glb",
-      "fragment_model_path": "/static/models/R03_curvature_gyro_fragments.glb",
-      "audio_key": "audio_R03",
-      "transform": {
-        "position": [
-          -5.2,
-          1.352,
-          2.7
-        ],
-        "rotation": [
-          0.0,
-          15.0,
-          0.0
-        ],
-        "scale": 1.0
-      },
-      "collider": {
-        "size": [
-          0.684,
-          0.721,
-          0.623
-        ],
-        "offset": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "interact": {
-        "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.0
-      },
-      "status": 1,
-      "sort_order": 3
-    },
-    {
-      "code": "R04_PRISM_OBELISK",
-      "name": "棱镜碑",
-      "category": "能源遗物",
-      "era": "星历 2096",
-      "summary": "六棱紫晶方尖碑，会将照到碑身上的光重新折射成七种颜色的能量流。",
-      "description": "棱镜碑的碑身是一整块六棱紫晶，基座与束带由耐高温的青铜合金包覆，碑身上嵌着一枚发光的符文晶片，与三枚悬浮碎晶形成了某种尚未破解的共振。\n\n实验记录表明，当强光照射碑体时，晶体内部会依次亮起七种颜色，并以极低的热损耗输出能量。\n\n没人知道它是用什么工艺雕琢出来的——这种晶体在已知的任何星球上都未曾被发现。",
-      "cover_image_path": "/static/images/covers/R04_prism_obelisk.webp",
-      "model_path": "/static/models/R04_prism_obelisk.glb",
-      "fragment_model_path": "/static/models/R04_prism_obelisk_fragments.glb",
-      "audio_key": "audio_R04",
-      "transform": {
-        "position": [
-          -5.2,
-          1.471,
-          -7.7
-        ],
-        "rotation": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": 1.0
-      },
-      "collider": {
-        "size": [
-          0.582,
-          0.94,
-          0.412
-        ],
-        "offset": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "interact": {
-        "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.5
-      },
-      "status": 1,
-      "sort_order": 4
-    },
-    {
-      "code": "R05_GRAVITY_ANCHOR",
-      "name": "引力锚",
-      "category": "轨道构件",
-      "era": "星历 2231",
-      "summary": "沉铁铸就的环形锚具，曾用于固定整座空间站，使其悬停在引力井的边缘。",
-      "description": "引力锚主体是一只厚重的沉铁环，四只黄铜夹块均匀分布在环身，中轴悬垂着一枚翡翠色的能量核。\n\n星历 2231 年，第一批轨道站建设者将它沉入一颗气态巨行星的引力井边缘，用以稳住尚未合拢的站体结构。\n\n任务结束之后，引力锚被回收并送入星骸馆保存。即使已经过去了近百年，它的能量核依然保持着稳定的微光。",
-      "cover_image_path": "/static/images/covers/R05_gravity_anchor.webp",
-      "model_path": "/static/models/R05_gravity_anchor.glb",
-      "fragment_model_path": "/static/models/R05_gravity_anchor_fragments.glb",
-      "audio_key": "audio_R05",
-      "transform": {
-        "position": [
-          5.2,
-          1.4065,
-          -7.7
-        ],
-        "rotation": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": 1.0
-      },
-      "collider": {
-        "size": [
-          0.748,
-          0.822,
-          0.73
-        ],
-        "offset": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "interact": {
-        "pickable": true,
-        "fracturable": true,
-        "click_distance": 5.5
-      },
-      "status": 1,
-      "sort_order": 5
     }
   ]
 }

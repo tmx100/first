@@ -1,9 +1,9 @@
-# 星骸馆 · 线上科幻文物展览馆
+# 港通天下 · 海洋文明叙事展厅
 
-一个可自由漫游、可交互、可管理的 Web 3D 科幻文物展览馆：Vue 3 + Three.js + FastAPI + MySQL，支持 WebXR 网页 VR。
+一个可自由漫游、可交互、可管理的 Web 3D 文物展览馆（前身为「星骸馆」深空展厅，现为港口博物馆风格的海洋叙事展厅）：Vue 3 + Three.js + FastAPI + MySQL，支持 WebXR 网页 VR。
 
-- **展厅**：Three.js 加载 Blender 导出的展厅 GLB 与 5 件文物 GLB；WASD + 鼠标第一人称漫游；场景就绪后自动播放展厅引导语音；支持 WebXR（VR 头显或模拟器）。
-- **文物交互**：射线拾取文物 → 高亮并弹出信息面板 + 播放讲解语音；按 `F` 拾取、鼠标拖动移动、松开/`Esc` 放下；`B` 或面板按钮触发碎裂（预切碎片 GLB 或实时 Voronoi 破碎）；`R` 重置恢复原样。
+- **展厅**：Blender 程序化建模的环形砂岩浮雕展厅（`HALL_maritime_gallery.glb`，约 6.7 万面 / 11.7 MB）——入口主墙浅浮雕题额「港通天下 · 中国港口历史陈列」；五个篇章按参观习惯顺序环绕（入口右转沿 θ 递增依次为序厅 → 第一篇章唐宋明州 → 第二篇章元明远航 → 第三篇章清代海贸 → 终章现代港口）；每个篇章标题下方悬置一块半透明浮空的背景展示界面（RGBA 贴图 + 自发光，alpha 混合），内容为该篇章的历史背景与关键词；展陈含 10 座石质展台、黄铜立柱围栏、罗盘拼花地面、蓝金星穹顶与筒灯灯带；入口处为规整造型的导览屏（椭圆砂岩基座 + 黄铜压边 + 收颈立柱 + 倾斜金属框屏体）；导览屏旁（入口主墙右侧）设有墙面灯光开关，按下后关闭基础照明、只保留 6 盏掠射浮雕墙的展陈射灯与每件文物的重点射灯，再次按下恢复常规照明。墙面浮雕走「底色烘焙明暗 + 法线贴图」而非实体雕刻，常规照明由暖金博物馆灯光（半球光 + 主光 + 暖光池）照亮；在展文物 2 件：战国·羽人划船纹青铜缶（序厅 Z1-2 展台）、南宋·金叶子（第一篇章 Z2-2 展台，五片折叠金薄片错落叠放，约 8.5×11.2 cm）；WASD + 鼠标第一人称漫游；场景就绪后自动播放展厅引导语音；支持 WebXR（VR 头显或模拟器）。
+- **文物交互**：射线拾取文物 → 弹出信息面板 + 播放讲解语音，文物本体颜色不变，仅轮廓周边透出微弱暖金边光（悬停 / 选中 / 手持三档，手持时略微增强并缓慢呼吸）；按 `F` 拾取、鼠标拖动移动、松开/`Esc` 放下；`B` 或面板按钮触发碎裂（预切碎片 GLB 或实时 Voronoi 破碎）；`R` 重置恢复原样。
 - **账号体系**：普通用户仅可进展厅；管理员额外拥有「管理后台」入口（文物增删改查、上下架、GLB / 封面上传、语音管理、用户与角色管理、数据概览）。
 - **资源策略**：GLB 模型、WebP 封面、MP3 语音作为静态资源存磁盘，数据库只保存路径与文字信息。
 
@@ -165,6 +165,7 @@ npm run build        # 产出 frontend/dist
 | 拾取 / 放下 | 对准可拾取文物按住 `F`（或点击面板「拾取」），拖动鼠标带着文物移动；松开 `F` 或按 `Esc` 放下 |
 | 破坏 | 选中后按 `B` 或点击面板「破坏」：优先加载预切碎片 GLB，无碎片文件时用 Pinata 实时 Voronoi 破碎，并带粒子与音效反馈 |
 | 重置 | 按 `R` 或点击面板「重置」：恢复完整模型与初始位置 |
+| 墙面灯光开关 | 入口主墙右侧（导览屏旁）的「展厅灯光」开关：鼠标点击（或准星对准后左键）按下 → 关闭基础照明，只留掠射浮雕墙与文物的展陈射灯；按键与指示灯亮起暖金光，左上角状态显示“展陈射灯”；再次按下恢复常规照明。适合在展厅内停留观赏浮雕与文物时使用 |
 | 语音 / 静音 | 面板与顶栏按钮可重播引导、暂停/继续讲解、全局静音（`M`） |
 | WebXR | 顶栏 VR 按钮；浏览器不支持会给出提示。本地 `127.0.0.1` / `localhost` 属于安全上下文；局域网访问需 HTTPS 或 Chrome 的 insecure-origin 开关，真机需头显或 Immersive Web Emulator |
 
@@ -187,17 +188,30 @@ npm run build        # 产出 frontend/dist
 需要本机安装 Blender（脚本在 Blender 5.2.2 LTS 验证，路径示例 `F:/develop/Blender 5.2/blender.exe`）：
 
 ```bash
-# 展厅外壳（基于旧场景 Z01 Atrium 改造为深空博物馆）
-blender -b <旧的 sci-fi_facility.blend> --python tools/blender/build_hall.py -- [--quick]
+# ① 展厅浮雕 / 地面 / 穹顶 / 导览屏贴图（numpy + PIL，无需 Blender，约 2 分钟）
+python tools/blender/make_hall_textures.py
 
-# S1 样件“零点核心”
-blender -b --python tools/blender/build_relic_core.py -- [--quick]
+# ② 新展厅建模 + 导出 GLB + Cycles 三张预览渲染（约 8 分钟；--quick 约 2 分钟，--no-render 只导出）
+blender -b --python tools/blender/build_hall_maritime.py -- [--quick] [--no-render]
 
-# 其余 4 件文物（可只跑指定编号）
-blender -b --python tools/blender/build_relic_batch.py
-blender -b --python tools/blender/build_relic_batch.py -- --only R03,R05
-blender -b --python tools/blender/build_relic_batch.py -- --quick
+# ③ 战国·羽人划船纹青铜缶（贴图 → 模型 → 三视图）
+python tools/blender/make_fou_textures.py
+blender -b --python tools/blender/build_fou.py
+python tools/compose_three_views.py
+
+# ④ 南宋·金叶子（贴图 → 模型 → 三视图）
+python tools/blender/make_leaf_textures.py
+blender -b --python tools/blender/build_leaf.py
+python tools/compose_leaf_views.py
 ```
+
+- `make_hall_textures.py` → `assets/textures/hall/`：6 张墙面 `wall_*_basecolor.jpg`（2048×1024，砂岩底色并烘焙顶光明暗）+ `wall_*_normal.jpg`（1536×768）、`floor_wood_*`、`dome_stars.jpg`、`kiosk_screen.png`、墙面灯光开关铭牌 `switch_label.png`（768×384）、五篇章半透明背景面板 `panel_z1.png`~`panel_z5.png`（1536×512 RGBA）；布局记录在 `assets/tmp/hall_layout.json`（参观动线 `visit_route`、出生点、展台槽位与 three 坐标、五篇章文案与旁白、5 块浮空面板参数 `panels`、墙面灯光开关坐标 `light_switch`）。
+- `build_hall_maritime.py` → `assets/exports/HALL_maritime_gallery.glb`、`assets/blender/hall_maritime.blend`、预览图 `assets/review/hall_maritime/`（Cycles：`00_overview.png`、`01_entrance_title.png`、`02_relief_detail.png`、`04_light_switch.png`；Web 实际运行验收：`03_web_entry.png`、`04_web_z1_panel.png`、`05_web_panel_close.png`、`06_web_selected.png`、`07_web_held.png`、`08_web_light_switch_closeup.png`、`09_web_light_switch_pressed.png`、`10_web_exhibit_z1.png`、`11_web_exhibit_artifact.png`、`12_web_exhibit_hall.png`、`13_web_exhibit_entrance.png`、`14_web_normal_z1.png`）。
+- 旧深空展厅脚本 `tools/blender/build_hall.py`（`S1_hall.glb`）与旧文物脚本（`build_relic_core.py`、`build_relic_batch.py`）为历史资产，`scripts/generate_assets.py` 现在只打包 `HALL_maritime_gallery.glb`、`CN01_FEATHER_BOAT_FOU.glb` 与 `SS02_GOLD_LEAF.glb`（在展 2 件：CN01 序厅 Z1-2、SS02 第一篇章 Z2-2，摆位见该脚本 `ARTIFACTS`）。
+- 青铜缶建模沿用「器身/器盖/盖钮/铺首衔环为实体几何，纹饰走底色 + 法线贴图」的方案（约 1.8 万面）。
+- 金叶子（`leaf_spec.py` + `make_leaf_textures.py` + `build_leaf.py`）→ `assets/textures/leaf/`：`leaf_gold_basecolor.jpg`、`leaf_gold_normal.jpg`、`leaf_gold_metalrough.png`（2048×2048，横向五列分别对应五片）、`leaf_reverse_basecolor.jpg`（背面/折边）；`assets/exports/SS02_GOLD_LEAF.glb`（约 2.2 万三角面 / 3.9 MB，单网格两材质：正面金色图集 + 背面暗金）、`assets/blender/artifacts/SS02_GOLD_LEAF.blend`、`assets/tmp/leaf_stats.json`（各片包围盒实测）。五片薄壳（正面 + 背面 + 包边，厚 0.9 mm）按左后→右前错落叠放，顶角沿斜线折向背面并翘起；大起伏由顶点位移承担，四层软 Voronoi 褶皱、钤印戳记「陈二郎十分金」与左侧折边缝走贴图；三视图 `docs/南宋金叶子-三视图.png`（3500×1440，正视/侧视/俯视并排，尺寸标注 单片长 10.40 / 单片宽 2.52 / 片厚 0.09 / 叠放总宽 8.54 / 整体高 11.23 / 进深 2.70 cm），预览图 `assets/review/artifacts/SS02_GOLD_LEAF_whole.png`、`assets/review/leaf/leaf_detail.png` 与三视正交线稿 `line_front/side/top.png`，Web 实际运行验收图 `web_z2_normal.png`、`web_z2_exhibit.png`。
+
+其余旧脚本：`blender -b --python tools/blender/build_relic_batch.py -- --only R03,R05` 等仍可单独运行，用于复现 `assets/review/` 中的历史预览图。
 
 脚本会导出完整 GLB、预切碎片 GLB、`.blend`，并用 Cycles 渲染审核预览图到 `assets/review/`，统计写入 `assets/tmp/*_stats.json`。
 
@@ -211,6 +225,23 @@ backend/.venv/Scripts/python.exe scripts/generate_assets.py --only guide,R02
 ```
 
 脚本完成：复制 GLB → `backend/static/models/`；预览图裁切为 4:3（1280×960）WebP → `images/covers/`；用 `edge-tts`（晓晓 / 云希 / 晓伊）合成讲解 MP3 → `audio/`（网络失败重试后降级为本机 SAPI Huihui + ffmpeg）；最后重写 `backend/seed/manifest.json`。清单变化后执行 `python -m app.seed` 即可把新文物/语音增量写入空库；已有数据时 seed 幂等跳过。
+
+### 6.3 交互式建模：BlenderMCP 直连（可选）
+
+若本机开着 Blender 图形界面，并在插件 `blender_mcp.py`（MCP for Blender，v2.4 / 协议 19）里启用了 9876 端口的服务，可用 `tools/blender/mcp_client.py` 直接操作当前会话，无需 Unity 桥接（WorkBuddy 里的 `unityMCP.blender_bridge` 依赖 Unity Editor 在线）：
+
+```bash
+python tools/blender/mcp_client.py ping                       # 存活探测
+python tools/blender/mcp_client.py scene                      # 场景概览
+python tools/blender/mcp_client.py items --query relic        # 列出对象/材质/集合
+python tools/blender/mcp_client.py info Cube                  # 单对象详情
+python tools/blender/mcp_client.py run -c "import bpy; print(bpy.app.version_string)"
+python tools/blender/mcp_client.py run --file <脚本.py>       # 在 Blender 主线程执行
+python tools/blender/mcp_client.py shot assets/tmp/shot.png   # 离屏渲染 3D 视口
+python tools/blender/mcp_client.py export assets/tmp/out.glb --objects Cube
+```
+
+退出码：`0` 成功、`1` Blender 侧脚本报错、`2` 无法连接/超时；`--host/--port/--timeout/--json` 为全局参数。插件侧默认只提供 `execute_code`、`export_scene`、`get_viewport_screenshot` 等基础能力，不含付费生成器。
 
 ## 7. 测试与自检
 

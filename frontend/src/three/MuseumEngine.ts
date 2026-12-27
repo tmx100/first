@@ -22,10 +22,78 @@ import { PlayerController } from './PlayerController'
 import type { ArtifactRuntime, EngineCallbacks, MaterialBackup, PerfInfo, XrState } from './types'
 
 const DEG2RAD = Math.PI / 180
-const HOVER_EMISSIVE = new THREE.Color(0x2b6fa8)
-const SELECT_EMISSIVE = new THREE.Color(0x46c8ff)
+/** 文物交互高亮：不再给本体染蓝，改为暖金色边缘泛光（hover / select / held 三档，held 略强并缓慢呼吸） */
+const RIM_GLOW_COLOR = new THREE.Color(0xffc470)
+const RIM_GLOW_OPACITY = { hover: 0.22, select: 0.36, held: 0.50 } as const
+const RIM_GLOW_VERT = /* glsl */ `
+  uniform float uThickness;
+  varying vec3 vGlowNormal;
+  varying vec3 vGlowView;
+  void main() {
+    vec3 displaced = position + normal * uThickness;
+    vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
+    vGlowNormal = normalize(normalMatrix * normal);
+    vGlowView = normalize(-mvPosition.xyz);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`
+const RIM_GLOW_FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying vec3 vGlowNormal;
+  varying vec3 vGlowView;
+  void main() {
+    float rim = 1.0 - abs(dot(normalize(vGlowNormal), normalize(vGlowView)));
+    float edge = pow(clamp(rim, 0.0, 1.0), 2.4);
+    gl_FragColor = vec4(uColor, uOpacity * (0.16 + 0.84 * edge));
+  }
+`
+
+function createRimGlowMaterial(thickness: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: RIM_GLOW_COLOR.clone() },
+      uOpacity: { value: 0 },
+      uThickness: { value: thickness },
+    },
+    vertexShader: RIM_GLOW_VERT,
+    fragmentShader: RIM_GLOW_FRAG,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.BackSide,
+  })
+}
+
 /** 手持文物时可移动的粗略空间范围（展厅室内） */
 const HOLD_BOUNDS = { minX: -10.5, maxX: 10.5, minZ: -13, maxZ: 11, minY: 0.3, maxY: 6.5 }
+
+/** 墙面灯光开关：hall.glb 中以独立材质网格导出，按材质名定位按键与指示灯 */
+const SWITCH_BUTTON_MATERIAL = 'MAT_Hall_SwitchButton'
+const SWITCH_EMISSIVE_OFF = new THREE.Color(0x5a3414)
+const SWITCH_EMISSIVE_ON = new THREE.Color(0xffae45)
+/** 六个浮雕墙扇区的中心角（Blender 极角 θ，度），与 assets/tmp/hall_layout.json 一致 */
+const WALL_SPOT_CENTERS_DEG = [320.4, 25.2, 90.0, 154.8, 219.6, 270.0] as const
+/** 常规照明基准（暖金博物馆光） */
+const NORMAL_LIGHT = { hemi: 1.1, key: 1.15, fill: 0.5, center: 44, pool: 15, env: 0.55, exposure: 1.12 } as const
+/** 展陈模式：关闭基础漫射照明，只保留掠射浮雕墙与文物重点的暖色射灯 */
+const EXHIBIT_LIGHT = {
+  hemi: 0.12,
+  key: 0,
+  fill: 0,
+  center: 2.2,
+  pool: 0,
+  env: 0.14,
+  exposure: 1.06,
+  wallSpot: 120,
+  artifactSpot: 85,
+} as const
+
+/** 极坐标（Blender θ 度）→ three.js 坐标（x = r·cosθ，z = -r·sinθ） */
+function hallPoint(radius: number, thetaDeg: number, y: number, out: THREE.Vector3): THREE.Vector3 {
+  const a = thetaDeg * DEG2RAD
+  return out.set(radius * Math.cos(a), y, -radius * Math.sin(a))
+}
 
 /** 像素预算：常规设备约 360 万像素、软件渲染设备约 135 万像素，避免高分屏填充率爆炸 */
 const PIXEL_BUDGET_NORMAL = 3_600_000
@@ -129,6 +197,22 @@ export class MuseumEngine {
   private flashLight: THREE.PointLight | null = null
   private ambientTime = 0
 
+  // ---- 灯光模式（墙面开关：常规照明 ↔ 仅展陈射灯） ----
+  private hallHemi: THREE.HemisphereLight | null = null
+  private hallKey: THREE.DirectionalLight | null = null
+  private hallFill: THREE.DirectionalLight | null = null
+  private readonly hallPools: THREE.PointLight[] = []
+  /** 掠射六面浮雕墙的展陈射灯（常规模式强度为 0） */
+  private readonly wallWashSpots: THREE.SpotLight[] = []
+  /** 每件在展文物的重点射灯 */
+  private readonly artifactSpots = new Map<number, THREE.SpotLight>()
+  private readonly switchButtonMaterials: THREE.MeshStandardMaterial[] = []
+  private readonly switchMeshes: THREE.Mesh[] = []
+  private switchHovered = false
+  private exhibitionLighting = false
+  /** 0 = 常规照明，1 = 展陈射灯，切换时平滑过渡 */
+  private lightingMix = 0
+
   // ---- 渲染性能（GPU 探测 + 像素预算 + 动态分辨率） ----
   /** 浏览器实际使用的 GPU（软件渲染时自动切流畅档） */
   private readonly gpu: GpuProfile
@@ -163,7 +247,7 @@ export class MuseumEngine {
     this.renderer.setPixelRatio(this.effectivePixelRatio())
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 0.92
+    this.renderer.toneMappingExposure = 1.12
     this.renderer.shadowMap.enabled = !this.lowTier
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.xr.enabled = true
@@ -185,7 +269,7 @@ export class MuseumEngine {
 
     // ---------- 玩家 / 碎裂 / 音量 ----------
     this.player = new PlayerController(this.camera, this.renderer.domElement, {
-      spawn: new THREE.Vector3(0, 0, 7.2),
+      spawn: new THREE.Vector3(0, 0, 9.3),
     })
     this.scene.add(this.player.rig)
     this.player.onLockChange = (locked) => this.callbacks.onLockChange?.(locked)
@@ -284,55 +368,31 @@ export class MuseumEngine {
   // 场景搭建
   // ======================================================================
   private setupScene(): void {
-    this.scene.background = new THREE.Color(0x03060e)
-    this.scene.fog = new THREE.FogExp2(0x03060e, 0.0075)
+    // 暖调博物馆氛围：背景 / 远雾取深暖棕（室内封闭空间，仅作缝隙兜底）
+    this.scene.background = new THREE.Color(0x0f0a06)
+    this.scene.fog = new THREE.FogExp2(0x150e08, 0.0055)
 
-    // 环境贴图：让金属 / 玻璃材质有柔和反射（强度压低，保持深空氛围）
+    // 环境贴图：让黄铜、青铜与光面展台有柔和反射（中性环境光，强度压低避免整体发灰）
     const pmrem = new THREE.PMREMGenerator(this.renderer)
     this.envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
     this.scene.environment = this.envRT.texture
-    this.scene.environmentIntensity = 0.24
+    this.scene.environmentIntensity = 0.55
     pmrem.dispose()
 
     this.artifactsRoot.name = 'artifacts-root'
     this.scene.add(this.artifactsRoot)
-
-    // 星空：半径 90~170 的球面上撒点（关闭雾效，始终清晰）
-    const starCount = 1100
-    const positions = new Float32Array(starCount * 3)
-    for (let i = 0; i < starCount; i++) {
-      const theta = Math.random() * Math.PI * 2
-      const phi = Math.acos(2 * Math.random() - 1)
-      const r = 90 + Math.random() * 80
-      positions[i * 3] = Math.sin(phi) * Math.cos(theta) * r
-      positions[i * 3 + 1] = Math.cos(phi) * r
-      positions[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r
-    }
-    const starGeo = new THREE.BufferGeometry()
-    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    const starMat = new THREE.PointsMaterial({
-      color: 0xcfe6ff,
-      size: 1.5,
-      sizeAttenuation: false,
-      transparent: true,
-      opacity: 0.9,
-      depthWrite: false,
-      fog: false,
-    })
-    const stars = new THREE.Points(starGeo, starMat)
-    stars.name = 'starfield'
-    stars.frustumCulled = false
-    this.scene.add(stars)
+    // 穹顶星空已由 hall.glb 的星空贴图表现，不再叠加外部点状星空
   }
 
   private setupLights(): void {
-    // 半球环境光：上方冷蓝，地面深黑
-    const hemi = new THREE.HemisphereLight(0x9cc8ff, 0x0a1220, 0.34)
+    // 半球环境光：上方暖白（天光 + 筒灯漫射），下方暖棕（胡桃木地板反光）
+    const hemi = new THREE.HemisphereLight(0xfff4e8, 0x6b4a30, NORMAL_LIGHT.hemi)
     this.scene.add(hemi)
+    this.hallHemi = hemi
 
-    // 主光：从右前上方打下，负责文物与展台的阴影
-    const key = new THREE.DirectionalLight(0xd6e8ff, 1.35)
-    key.position.set(7, 15, 9)
+    // 主光：暖白高位斜射，负责文物与展台的主要阴影
+    const key = new THREE.DirectionalLight(0xfff1dc, NORMAL_LIGHT.key)
+    key.position.set(5.5, 13.5, 6.5)
     key.target.position.set(0, 0.8, -2)
     key.castShadow = !this.lowTier
     key.shadow.mapSize.set(2048, 2048)
@@ -346,24 +406,137 @@ export class MuseumEngine {
     key.shadow.normalBias = 0.03
     this.scene.add(key)
     this.scene.add(key.target)
+    this.hallKey = key
 
-    // 轮廓光：从后方打亮文物边缘
-    const rim = new THREE.DirectionalLight(0x4f9dff, 0.75)
-    rim.position.set(-9, 7, -12)
-    this.scene.add(rim)
+    // 补光：从后方高位柔和回照，模拟穹顶与檐口漫反射，避免背光面死黑
+    const fill = new THREE.DirectionalLight(0xffe0bc, NORMAL_LIGHT.fill)
+    fill.position.set(-8, 9, -11)
+    this.scene.add(fill)
+    this.hallFill = fill
 
-    // 展台气氛光：中央青色 + 两侧暖色
-    const centerLight = new THREE.PointLight(0x46c8ff, 14, 18, 2)
-    centerLight.position.set(0, 2.7, -2.5)
+    // 厅心恒照（缓慢呼吸，不闪烁）：高位暖白点光，柔和提亮整个环形展厅（略偏向后墙）
+    const centerLight = new THREE.PointLight(0xffe8c8, NORMAL_LIGHT.center, 30, 2)
+    centerLight.position.set(0, 5.8, -1.6)
     this.scene.add(centerLight)
     this.flashLight = centerLight
 
-    const warmLeft = new THREE.PointLight(0xffb454, 9, 13, 2)
-    warmLeft.position.set(-5.2, 2.4, 2.7)
-    this.scene.add(warmLeft)
-    const warmRight = new THREE.PointLight(0xffb454, 9, 13, 2)
-    warmRight.position.set(5.2, 2.4, 2.7)
-    this.scene.add(warmRight)
+    // 展区暖光池：覆盖五座篇章展区与入口洗墙，让两侧浮雕墙都落在暖光里
+    // （低配仅保留厅心灯，控制实时光源数量；展陈射灯模式仍可用）
+    if (!this.lowTier) {
+      for (const [x, z] of [
+        [-7.4, -3.8], [7.4, -3.8], [-7.4, 3.8], [7.4, 3.8], [0, 7.6],
+      ]) {
+        const pool = new THREE.PointLight(0xffd2a0, NORMAL_LIGHT.pool, 20, 2)
+        pool.position.set(x, 4.6, z)
+        this.scene.add(pool)
+        this.hallPools.push(pool)
+      }
+    }
+
+    this.setupExhibitionLights()
+  }
+
+  /**
+   * 展陈射灯组：仅用于「按下墙面开关」后的展陈氛围模式。
+   *  · 六盏掠射射灯：从吊顶内侧斜向压向六面浮雕墙，左右交替偏移，凸显砂岩浮雕的凹凸层次；
+   *  · 文物重点射灯：每件文物载入后单独创建（见 prepareArtifact），从厅内上方打向展台。
+   * 常规照明下强度为 0，不形成额外视觉影响。
+   */
+  private setupExhibitionLights(): void {
+    const pos = new THREE.Vector3()
+    const tgt = new THREE.Vector3()
+    WALL_SPOT_CENTERS_DEG.forEach((centerDeg, i) => {
+      const rake = i % 2 === 0 ? 10.0 : -10.0
+      hallPoint(11.35, centerDeg + rake, 5.62, pos)
+      hallPoint(13.18, centerDeg, 2.45, tgt)
+      const spot = new THREE.SpotLight(0xffd7a0, 0, 22, 0.95, 0.95, 2)
+      spot.name = `wall-wash-${i}`
+      spot.position.copy(pos)
+      spot.target.position.copy(tgt)
+      spot.castShadow = false
+      this.scene.add(spot)
+      this.scene.add(spot.target)
+      this.wallWashSpots.push(spot)
+    })
+  }
+
+  /** 收集 hall.glb 中的开关按键网格（独立材质），并记录其用于状态发光的材质 */
+  private setupLightSwitch(hallRoot: THREE.Object3D): void {
+    this.switchButtonMaterials.length = 0
+    this.switchMeshes.length = 0
+    hallRoot.traverse((obj) => {
+      const mesh = obj as THREE.Mesh
+      if (!mesh.isMesh) return
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      if (!mats.some((m) => m && m.name === SWITCH_BUTTON_MATERIAL)) return
+      this.switchMeshes.push(mesh)
+      for (const m of mats) {
+        const std = m as THREE.MeshStandardMaterial
+        if (std && std.isMeshStandardMaterial) {
+          std.emissive.copy(SWITCH_EMISSIVE_OFF)
+          std.emissiveIntensity = 0.32
+          this.switchButtonMaterials.push(std)
+        }
+      }
+      // 开关很小，不参与角色碰撞（避免贴墙时被 5cm 的按键卡住）
+      mesh.userData.isLightSwitch = true
+    })
+    console.info(`[MuseumEngine] 展厅灯光开关：${this.switchMeshes.length} 个可交互网格`)
+  }
+
+  /** 切换展厅照明：true = 仅保留照射浮雕墙与文物的展陈射灯；false = 常规暖光照明 */
+  setExhibitionLighting(enabled: boolean): void {
+    if (this.exhibitionLighting === enabled) return
+    this.exhibitionLighting = enabled
+    this.callbacks.onLightingChange?.(enabled ? 'exhibition' : 'normal')
+  }
+
+  /** 按下墙面灯光开关（切换照明模式） */
+  toggleExhibitionLighting(): void {
+    this.setExhibitionLighting(!this.exhibitionLighting)
+  }
+
+  get lightingMode(): 'normal' | 'exhibition' {
+    return this.exhibitionLighting ? 'exhibition' : 'normal'
+  }
+
+  /** 逐帧平滑过渡灯光混合比例，并把结果应用到所有灯与开关按键自发光 */
+  private updateLighting(dt: number): void {
+    const target = this.exhibitionLighting ? 1 : 0
+    if (this.lightingMix !== target) {
+      this.lightingMix += (target - this.lightingMix) * (1 - Math.exp(-5.5 * dt))
+      if (Math.abs(target - this.lightingMix) < 0.0015) this.lightingMix = target
+    }
+    const m = this.lightingMix
+    // 平滑曲线让切换起始更柔和
+    const ease = m * m * (3 - 2 * m)
+    if (this.hallHemi) this.hallHemi.intensity = THREE.MathUtils.lerp(NORMAL_LIGHT.hemi, EXHIBIT_LIGHT.hemi, ease)
+    if (this.hallKey) this.hallKey.intensity = THREE.MathUtils.lerp(NORMAL_LIGHT.key, EXHIBIT_LIGHT.key, ease)
+    if (this.hallFill) this.hallFill.intensity = THREE.MathUtils.lerp(NORMAL_LIGHT.fill, EXHIBIT_LIGHT.fill, ease)
+    for (const pool of this.hallPools) {
+      pool.intensity = THREE.MathUtils.lerp(NORMAL_LIGHT.pool, EXHIBIT_LIGHT.pool, ease)
+    }
+    // 展陈射灯只在需要时参与渲染（常规照明下隐藏，避免所有像素都额外计算 6 盏聚光灯）
+    const spotsActive = m > 0.0005 || this.exhibitionLighting
+    for (const spot of this.wallWashSpots) {
+      spot.visible = spotsActive
+      spot.intensity = EXHIBIT_LIGHT.wallSpot * ease
+    }
+    for (const spot of this.artifactSpots.values()) {
+      spot.visible = spotsActive
+      spot.intensity = EXHIBIT_LIGHT.artifactSpot * ease
+    }
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(NORMAL_LIGHT.env, EXHIBIT_LIGHT.env, ease)
+    this.renderer.toneMappingExposure = THREE.MathUtils.lerp(NORMAL_LIGHT.exposure, EXHIBIT_LIGHT.exposure, ease)
+
+    // 开关按键与指示灯：常规状态暗琥珀微光，展陈模式亮起暖金光；悬停时再亮一点作为可点击反馈
+    if (this.switchButtonMaterials.length > 0) {
+      const hover = this.switchHovered && !this.player.isLocked ? 0.3 : 0
+      for (const mat of this.switchButtonMaterials) {
+        mat.emissive.lerpColors(SWITCH_EMISSIVE_OFF, SWITCH_EMISSIVE_ON, ease)
+        mat.emissiveIntensity = THREE.MathUtils.lerp(0.32, 1.6, ease) + hover
+      }
+    }
   }
 
   private setupXrControllers(): void {
@@ -433,6 +606,11 @@ export class MuseumEngine {
 
   private onPointerLeave = (): void => {
     this.pointerInside = false
+    if (this.switchHovered) {
+      this.switchHovered = false
+      this.callbacks.onSwitchHoverChange?.(false)
+      this.renderer.domElement.style.cursor = ''
+    }
   }
 
   private onPointerUp = (event: PointerEvent): void => {
@@ -442,6 +620,7 @@ export class MuseumEngine {
     if (this.player.isLocked) {
       if (this.heldId === null) {
         if (this.hoveredId !== null) this.selectArtifact(this.hoveredId)
+        else if (this.pickSwitchAtPointer(this._centerNdc)) this.toggleExhibitionLighting()
       }
       return
     }
@@ -462,6 +641,9 @@ export class MuseumEngine {
     const hit = this.pickAtPointer()
     if (hit) {
       this.selectArtifact(hit.id)
+    } else if (this.pickSwitchAtPointer()) {
+      // 点击墙面灯光开关：切换展陈射灯模式，不影响当前选中的文物
+      this.toggleExhibitionLighting()
     } else if (this.selectedId !== null) {
       this.selectArtifact(null)
     } else {
@@ -581,11 +763,13 @@ export class MuseumEngine {
         if (mat && 'envMapIntensity' in mat) (mat as THREE.MeshStandardMaterial).envMapIntensity = 0.9
       }
     })
+    this.setupLightSwitch(hallRoot)
     this.scene.add(hallRoot)
     this.hallRoot = hallRoot
 
     try {
-      this.collider = buildStaticCollider(hallRoot)
+      // 开关按键凸出墙面，不纳入角色碰撞
+      this.collider = buildStaticCollider(hallRoot, (mesh) => !mesh.userData.isLightSwitch)
       this.player.attachCollider(this.collider)
       console.info(`[MuseumEngine] 碰撞体构建完成：${this.collider.triangleCount} 个三角形`)
     } catch (error) {
@@ -636,10 +820,13 @@ export class MuseumEngine {
     root.updateMatrixWorld(true)
 
     const meshes: THREE.Mesh[] = []
-    const materialBackup = new Map<THREE.Material, MaterialBackup>()
     model.traverse((obj) => {
-      const mesh = obj as THREE.Mesh
-      if (!mesh.isMesh) return
+      if ((obj as THREE.Mesh).isMesh) meshes.push(obj as THREE.Mesh)
+    })
+    const materialBackup = new Map<THREE.Material, MaterialBackup>()
+    const glowMaterials: THREE.ShaderMaterial[] = []
+    // 先收集网格再挂边光罩，避免 traverse 过程中遍历到新加的子网格
+    for (const mesh of meshes) {
       mesh.castShadow = true
       mesh.receiveShadow = true
       mesh.userData.artifactId = info.id
@@ -658,8 +845,22 @@ export class MuseumEngine {
         return copy
       })
       mesh.material = Array.isArray(mesh.material) ? cloned : cloned[0]
-      meshes.push(mesh)
-    })
+
+      // 边光罩：沿法线外扩一圈的背面壳 + 菲涅尔衰减，只在轮廓边缘透出微弱暖光
+      const geom = mesh.geometry
+      geom.computeBoundingSphere()
+      const radius = geom.boundingSphere?.radius ?? 0.25
+      const glowMat = createRimGlowMaterial(THREE.MathUtils.clamp(radius * 0.024, 0.0035, 0.016))
+      const glowMesh = new THREE.Mesh(geom, glowMat)
+      glowMesh.name = `${mesh.name || 'mesh'}__rimGlow`
+      glowMesh.castShadow = false
+      glowMesh.receiveShadow = false
+      glowMesh.frustumCulled = false
+      glowMesh.renderOrder = 8
+      glowMesh.raycast = () => {}
+      mesh.add(glowMesh)
+      glowMaterials.push(glowMat)
+    }
 
     const restBox = new THREE.Box3().setFromObject(root)
     const sphere = restBox.getBoundingSphere(new THREE.Sphere())
@@ -668,6 +869,8 @@ export class MuseumEngine {
       root,
       meshes,
       materialBackup,
+      glowMaterials,
+      glowBaseOpacity: 0,
       initialPosition: root.position.clone(),
       initialRotation: root.rotation.clone(),
       initialScale: root.scale.x,
@@ -678,27 +881,41 @@ export class MuseumEngine {
       moved: false,
     }
     this.runtimes.set(info.id, runtime)
+
+    // 展陈模式文物重点射灯：从厅内斜上方打向文物（常规照明下强度为 0，随灯光混合系数渐亮）
+    const center = restBox.getCenter(new THREE.Vector3())
+    const inward = new THREE.Vector3(center.x, 0, center.z)
+    if (inward.lengthSq() > 0.04) inward.normalize().multiplyScalar(-1)
+    else inward.set(0, 0, -1)
+    const spot = new THREE.SpotLight(0xffe2b4, 0, 10, 0.36, 0.72, 2)
+    spot.name = `artifact-spot-${info.id}`
+    spot.position.set(center.x + inward.x * 1.15, center.y + 3.1, center.z + inward.z * 1.15)
+    spot.target.position.copy(center)
+    spot.castShadow = false
+    this.scene.add(spot)
+    this.scene.add(spot.target)
+    this.artifactSpots.set(info.id, spot)
   }
 
   // ======================================================================
   // 高亮与拾取
   // ======================================================================
+  /**
+   * 高亮只作用于轮廓边缘泛光壳：不改文物本体的颜色 / 自发光，
+   * 因此悬停、选中与手持时文物保持原有材质，只在周围隐隐透出一圈暖金光。
+   */
   private applyHighlight(rt: ArtifactRuntime, level: 'none' | 'hover' | 'select'): void {
-    for (const [mat, base] of rt.materialBackup) {
-      const std = mat as THREE.MeshStandardMaterial
-      if (!std.emissive) continue
-      if (level === 'none') {
-        std.emissive.copy(base.emissive)
-        std.emissiveIntensity = base.emissiveIntensity
-      } else {
-        // 在原有自发光基础上叠加冷青色高亮，保留晶体 / 金属本身的明暗层次
-        const target = level === 'select' ? SELECT_EMISSIVE : HOVER_EMISSIVE
-        std.emissive.copy(base.emissive).lerp(target, level === 'select' ? 0.5 : 0.3)
-        std.emissiveIntensity =
-          level === 'select'
-            ? Math.max(base.emissiveIntensity, 0.6) * 1.15
-            : Math.max(base.emissiveIntensity, 0.4) * 0.85
-      }
+    const opacity =
+      level === 'none'
+        ? 0
+        : level === 'hover'
+          ? RIM_GLOW_OPACITY.hover
+          : rt.held
+            ? RIM_GLOW_OPACITY.held
+            : RIM_GLOW_OPACITY.select
+    rt.glowBaseOpacity = opacity
+    for (const mat of rt.glowMaterials) {
+      mat.uniforms.uOpacity.value = opacity
     }
   }
 
@@ -733,6 +950,16 @@ export class MuseumEngine {
   }
 
   private readonly _centerNdc = new THREE.Vector2(0, 0)
+
+  /** 指针/准星是否指向墙面灯光开关（7.5 m 内可操作） */
+  private pickSwitchAtPointer(ndc?: THREE.Vector2): boolean {
+    if (this.switchMeshes.length === 0) return false
+    const target = ndc ?? (this.player.isLocked ? this._centerNdc : this.pointerNdc)
+    this.raycaster.setFromCamera(target, this.camera)
+    this.raycaster.far = 7.5
+    const hits = this.raycaster.intersectObjects(this.switchMeshes, false)
+    return hits.length > 0
+  }
 
   // ======================================================================
   // 选中 / 取消选中
@@ -796,6 +1023,8 @@ export class MuseumEngine {
       // 指针离开画布时以屏幕中心为起点
       this.pointerNdc.set(0, 0)
     }
+    // 手持态：边缘泛光略增强并缓慢呼吸
+    this.applyHighlight(rt, 'select')
     this.refreshPickables()
     this.callbacks.onHoldChange?.(rt.info.id)
     this.callbacks.onToast?.(`已拾取「${rt.info.name}」：移动鼠标拖动，滚轮调节距离，松开 F 或点击左键放下`, 'info')
@@ -810,6 +1039,10 @@ export class MuseumEngine {
     rt.held = false
     this.heldId = null
     this.holdByKey = false
+    // 放下后回到选中/悬停档位（边光恢复较弱强度）
+    if (!rt.fractured) {
+      this.applyHighlight(rt, rt.info.id === this.selectedId ? 'select' : rt.info.id === this.hoveredId ? 'hover' : 'none')
+    }
     this.callbacks.onHoldChange?.(null)
 
     const origin = rt.root.position.clone()
@@ -1064,15 +1297,22 @@ export class MuseumEngine {
     this.xrRaycaster.ray.direction.set(0, 0, -1).applyMatrix4(this.tmpMatrix).normalize()
     this.xrRaycaster.far = 8
     const targets = this.activePickables
-    if (targets.length === 0) return
-    const hits = this.xrRaycaster.intersectObjects(targets, false)
-    for (const hit of hits) {
-      const id = hit.object.userData.artifactId as number | undefined
-      if (id === undefined) continue
-      const rt = this.runtimes.get(id)
-      if (!rt || hit.distance > (rt.info.interact.click_distance || 5)) continue
-      this.selectArtifact(id)
-      return
+    if (targets.length > 0) {
+      const hits = this.xrRaycaster.intersectObjects(targets, false)
+      for (const hit of hits) {
+        const id = hit.object.userData.artifactId as number | undefined
+        if (id === undefined) continue
+        const rt = this.runtimes.get(id)
+        if (!rt || hit.distance > (rt.info.interact.click_distance || 5)) continue
+        this.selectArtifact(id)
+        return
+      }
+    }
+    // 未命中文物时检测墙面灯光开关
+    if (this.switchMeshes.length > 0) {
+      this.xrRaycaster.far = 7.5
+      const switchHits = this.xrRaycaster.intersectObjects(this.switchMeshes, false)
+      if (switchHits.length > 0) this.toggleExhibitionLighting()
     }
   }
 
@@ -1088,11 +1328,25 @@ export class MuseumEngine {
     this.updateInteraction(dt)
     this.fracture.update(dt)
     this.updateAdaptiveQuality(rawDt)
+    // 灯光切换按真实经过时间推进（即使低帧率也能在约 1 秒内完成过渡）
+    this.updateLighting(Math.min(rawDt, 0.25))
 
-    // 中央展台呼吸光效
+    // 厅心恒照的缓慢呼吸：博物馆灯光平缓的生命感；展陈模式下压暗并减弱呼吸幅度
     if (this.flashLight) {
       this.ambientTime += dt
-      this.flashLight.intensity = 24 + Math.sin(this.ambientTime * 1.4) * 6
+      const m = this.lightingMix
+      const base = THREE.MathUtils.lerp(NORMAL_LIGHT.center, EXHIBIT_LIGHT.center, m)
+      const amp = THREE.MathUtils.lerp(3, 0.35, m)
+      this.flashLight.intensity = base + Math.sin(this.ambientTime * 0.6) * amp
+    }
+    // 手持文物的边光缓慢呼吸（隐隐发光，不刺眼）
+    if (this.heldId !== null) {
+      const held = this.runtimes.get(this.heldId)
+      if (held && held.glowBaseOpacity > 0) {
+        const pulse = 0.86 + 0.14 * Math.sin(this.ambientTime * 2.2)
+        const value = held.glowBaseOpacity * pulse
+        for (const mat of held.glowMaterials) mat.uniforms.uOpacity.value = value
+      }
     }
 
     this.renderer.render(this.scene, this.camera)
@@ -1157,9 +1411,22 @@ export class MuseumEngine {
 
     // ---------- 3. 悬停检测 ----------
     let nextHover: number | null = null
+    let nextSwitchHover = false
     if (this.started && (this.pointerInside || this.player.isLocked)) {
       const hit = this.pickAtPointer()
       nextHover = hit ? hit.id : null
+      // 未指向文物时再检测墙面灯光开关（悬停变手型 / 准星提示）
+      if (nextHover === null && this.heldId === null) {
+        nextSwitchHover = this.pickSwitchAtPointer(this.player.isLocked ? this._centerNdc : this.pointerNdc)
+      }
+    }
+    if (nextSwitchHover !== this.switchHovered) {
+      this.switchHovered = nextSwitchHover
+      this.callbacks.onSwitchHoverChange?.(nextSwitchHover)
+    }
+    if (!this.player.isLocked) {
+      const cursor = nextSwitchHover ? 'pointer' : ''
+      if (this.renderer.domElement.style.cursor !== cursor) this.renderer.domElement.style.cursor = cursor
     }
     if (nextHover !== this.hoveredId) {
       const prev = this.hoveredId !== null ? this.runtimes.get(this.hoveredId) : undefined

@@ -35,6 +35,8 @@ EXPORT_DIR = ROOT / "assets" / "exports"
 REVIEW_DIR = ROOT / "assets" / "review"
 STATS_BATCH = ROOT / "assets" / "tmp" / "artifacts_stats.json"
 STATS_CORE = ROOT / "assets" / "tmp" / "relic_stats.json"
+STATS_FOU = ROOT / "assets" / "tmp" / "fou_stats.json"
+STATS_LEAF = ROOT / "assets" / "tmp" / "leaf_stats.json"
 
 FFMPEG_CANDIDATES = [
     r"C:\Users\tml15\AppData\Local\Programs\StellarPlayer\ffmpeg.exe",
@@ -45,170 +47,93 @@ FFMPEG_CANDIDATES = [
 # 展厅引导语音
 # ---------------------------------------------------------------------------
 GUIDE_TEXT = (
-    "欢迎来到星骸馆。这座漂流在轨道上的线上博物馆，收藏着五件从星海深处打捞上来的遗落造物。"
-    "中央展台上悬浮着的，是镇馆之宝零点核心；四座分展台分别陈列着环启星盘、曲率仪、棱镜碑与引力锚。"
-    "现在，请使用键盘上的方向键自由漫游，移动鼠标环顾四周。"
-    "走近并点击任意一件文物，就能查看它的资料，并聆听讲解。"
-    "如果想更近距离地观察，可以按 F 键将它拾起，用鼠标拖动；按下破坏按钮，还能看到它碎裂的样子，再点击重置即可恢复如初。"
-    "祝你参观愉快。"
+    "欢迎来到港通天下·海洋文明叙事展厅。这座环形展厅以砂岩浮雕长墙，讲述中国港口从先民泛舟到现代航运的故事。"
+    "序厅里，七千年前的独木舟与战国羽人划船纹青铜缶，带我们回到舟楫初兴的年代。"
+    "第一篇章，唐宋明州港千帆云集，罗盘、金叶子、梅瓶与铜镜，见证海上丝路的繁华。"
+    "第二篇章，元明巨舰远航，郑和船队扬帆四海。第三篇章，清代洋货东来，海上贸易留下余韵。"
+    "终章，一九五八年世界第一台岸边集装箱装卸岸桥，把中国港口推向现代。"
+    "请使用键盘上的方向键或 WASD 自由漫游，移动鼠标环顾四周。"
+    "走近展台并点击文物，就能查看它的资料，并聆听讲解。"
+    "按 F 键可以拾取文物，近距离细看。祝你参观愉快。"
 )
 GUIDE_VOICE = "zh-CN-XiaoxiaoNeural"
 
 # ---------------------------------------------------------------------------
-# 五件文物：文案 + 模型/封面来源 + 摆放参数
-# 展台（由 build_hall.py 生成）：CENTER(0,1.24,-2.5) L1(-5.2,0.95,2.7) R1(5.2,0.95,2.7) L2(-5.2,0.95,-7.7) R2(5.2,0.95,-7.7)
+# 在展文物（当前 2 件），摆放参数取自展厅布局 assets/tmp/hall_layout.json：
+# 参观动线：入口右转沿 θ 递增依次 序厅(Z1) → 第一~第三篇章 → 终章(Z5)
+#   CN01 青铜缶：序厅 Z1-2，θ=332.4°、台面高 0.90，three 坐标 (7.7986, 0.90, 4.077)；yaw=-117.6°（θ-450°）
+#   SS02 金叶子：第一篇章 Z2-2，θ=378.2°、台面高 0.90，three 坐标 (8.3598, 0.90, -2.7485)；yaw=-71.8°
+# yaw 单位度，使文物正面朝向厅心；模型原点为包围盒中心 → position y = 台面高 + 模型高/2 + 0.01
 # ---------------------------------------------------------------------------
 ARTIFACTS = [
     {
-        "key": "R01",
-        "code": "R01_ZERO_POINT_CORE",
-        "name": "零点核心",
-        "category": "核心装置",
-        "era": "星历 2187",
-        "summary": "悬浮于中央展台的晶体能量核心，据传是整座轨道站的动力起点。",
+        "key": "CN01",
+        "code": "CN01_FEATHER_BOAT_FOU",
+        "name": "战国·羽人划船纹青铜缶",
+        "category": "青铜礼器",
+        "era": "战国",
+        "summary": "战国青铜盛酒礼器，鼓腹带盖、圈足外撇，腹部环饰四组羽人划船纹与鱼纹。",
         "description": (
-            "零点核心是星骸馆的镇馆之宝，也是目前已知唯一一件能在真空中自行维持能量脉动的遗物。\n\n"
-            "它的外壳由一种尚未命名的半透明晶体构成，内部仿佛封存着一小片缓慢旋转的星云。"
-            "观测记录显示，核心每十一秒会完成一次轻微的明暗呼吸，与轨道站生命维持系统的节拍完全一致。\n\n"
-            "在深空探测队的原始日志里，它被描述为“一处尚未被命名的零点”——第一支发现它的小队正是以此为其命名。"
+            "青铜缶是战国时期流行的盛酒礼器，也常作宴飨时的击节乐器。此缶通高 37.8 厘米，口径 23.6 厘米，腹径 50.5 厘米，底径 25.5 厘米。"
+            "器身圆盖居中，盖上立环钮；鼓腹饱满，两侧对称铸有铺首衔环耳，圈足外撇，线条自上而下收放有致。\n\n"
+            "腹部最醒目的是环体一周的四组羽人划船纹：舟船狭长，首尾翘起，头戴羽饰的划手列坐其间，姿态整齐；舟间以鱼纹相隔，上下界以数道弦纹。"
+            "这类纹饰在战国青铜器上多见于南方水泽地区，被认为与祭祀竞渡、水上劳作等场景相关。\n\n"
+            "本件文物以 Blender 参数化建模：器身、器盖、盖钮与铺首衔环为实体几何，纹饰则通过底色贴图与法线贴图呈现，以便在 Web 端保持轻量。"
         ),
         "narration": (
-            "零点核心，星历二一八七年出土于轨道站最深处。它半透明的晶体外壳里，封存着一小片缓慢旋转的星云。"
-            "每一次明暗呼吸，都与整座空间站的节拍同步。有人说，它就是这座星骸馆的心跳。"
+            "战国，羽人划船纹青铜缶。它是古人盛酒的礼器，通高三十七点八厘米，鼓腹带盖，两侧铺首衔环，圈足外撇。"
+            "腹部一周环绕着四组羽人划船纹：狭长的舟船上，头戴羽饰的划手们列坐其间，舟与舟之间以鱼纹相隔。"
+            "这些纹饰被认为与南方水泽地区的祭祀竞渡有关，也让我们得以窥见两千多年前的水上生活。"
         ),
         "voice": "zh-CN-XiaoxiaoNeural",
-        "model_src": "S1_zero_point_core.glb",
-        "fragment_src": "S1_zero_point_core_fragments.glb",
-        "cover_src": REVIEW_DIR / "S1" / "01_relic_whole.png",
-        "audio_file": "R01_zero_point_core.mp3",
-        "model_file": "R01_zero_point_core.glb",
-        "pedestal": (0.0, 1.24, -2.5),
-        "yaw": 0.0,
+        "model_src": "CN01_FEATHER_BOAT_FOU.glb",
+        "fragment_src": None,
+        "cover_src": REVIEW_DIR / "artifacts" / "CN01_FEATHER_BOAT_FOU_whole.png",
+        "audio_file": "CN01_feather_boat_fou.mp3",
+        "model_file": "CN01_feather_boat_fou.glb",
+        "pedestal": (7.7986, 0.90, 4.077),
+        "yaw": -117.6,
         "scale": 1.0,
         "click_distance": 6.0,
         "sort_order": 1,
         "extra_height": 0.0,
     },
     {
-        "key": "R02",
-        "code": "R02_HALO_ARCHIVE",
-        "name": "环启星盘",
-        "category": "观测仪器",
-        "era": "星历 2140",
-        "summary": "青铜与精钢铸成的星图罗盘，据说能指出“尚未被看见的星辰”所在的方向。",
+        "key": "SS02",
+        "code": "SS02_GOLD_LEAF",
+        "name": "南宋·金叶子",
+        "category": "金银货币",
+        "era": "南宋",
+        "summary": "南宋黄金货币，薄金片折叠成长条、五片错落叠放，表面满布褶皱并钤「陈二郎十分金」戳记。",
         "description": (
-            "环启星盘由外层的青铜刻度环、内层的精钢辐环和正中的琥珀色星图核心组成。"
-            "八根辐条对应八个古老航向，四枚刻度块则标记着空间站的四条主轨道。\n\n"
-            "传说在星历 2140 年的一次深空跃迁中，星盘的核心曾自行亮起，为迷失的船队指出了一条不存在于任何星图上的航道。\n\n"
-            "如今它只是安静地悬在展台上方，但每当有人靠近，琥珀色核心总会比平时更亮一些。"
+            "金叶子是南宋时期通行的一种黄金货币。它由极薄的金片折叠成长条，多片错落叠放；"
+            "单片长 10.40 厘米、宽 2.52 厘米，折叠多层后厚约 0.09 厘米。\n\n"
+            "金片正面满布锤揲与揉折留下的细密褶皱，顶角折向背面形成折角，左侧留有一道折边缝；"
+            "片上钤盖竖排戳记「陈二郎十分金」，标明金银铺号与成色。金叶子便于随身携带与分割支付，"
+            "多用于大宗贸易和远途结算，是南宋海外贸易繁荣的实物见证。\n\n"
+            "本件文物以 Blender 参数化建模：五片薄壳网格承担错落叠放与折角，褶皱、戳记与折边缝由 "
+            "2048×2048 五列贴图图集（底色 / 法线 / 粗糙金属度）呈现，以便在 Web 端保持轻量。"
         ),
         "narration": (
-            "环启星盘。青铜刻度环、精钢辐环，以及正中的琥珀色星图核心，组成了这件古老的观测仪器。"
-            "八根辐条对应八个古老航向。传说在一次深空跃迁中，它的核心曾自行亮起，为迷失的船队指出一条不在任何星图上的航道。"
+            "南宋金叶子，是南宋时期通行的一种黄金货币。极薄的金片被折叠成长条，多片错落叠放。"
+            "单片长约十厘米，宽约二点五厘米，表面布满锤揲留下的细密褶皱，顶角还折向背面。"
+            "片上钤盖着竖排戳记，陈二郎十分金，标明了金银铺号与成色。"
+            "金叶子便于携带和分割，多用于大宗贸易与远途结算，是南宋海外贸易繁荣的实物见证。"
         ),
         "voice": "zh-CN-XiaoxiaoNeural",
-        "model_src": "R02_halo_archive.glb",
-        "fragment_src": "R02_halo_archive_fragments.glb",
-        "cover_src": REVIEW_DIR / "artifacts" / "R02_halo_archive_whole.png",
-        "audio_file": "R02_halo_archive.mp3",
-        "model_file": "R02_halo_archive.glb",
-        "pedestal": (5.2, 0.95, 2.7),
-        "yaw": 0.0,
+        "model_src": "SS02_GOLD_LEAF.glb",
+        "fragment_src": None,
+        "cover_src": REVIEW_DIR / "artifacts" / "SS02_GOLD_LEAF_whole.png",
+        "audio_file": "SS02_gold_leaf.mp3",
+        "model_file": "SS02_gold_leaf.glb",
+        "pedestal": (8.3598, 0.90, -2.7485),
+        "yaw": -71.8,
         "scale": 1.0,
-        "click_distance": 5.0,
+        "click_distance": 6.0,
         "sort_order": 2,
         "extra_height": 0.0,
     },
-    {
-        "key": "R03",
-        "code": "R03_CURVATURE_GYRO",
-        "name": "曲率仪·三环",
-        "category": "导航仪器",
-        "era": "星历 2205",
-        "summary": "由三只互相嵌套的钛环与紫晶核心组成的陀螺仪，用于校准曲率航行的方向。",
-        "description": (
-            "曲率仪的三只环分别对应航向、俯仰与时间偏移三个维度，彼此以不同的倾角嵌套，中心悬浮着一枚紫罗兰色的多面晶核。\n\n"
-            "在曲率航行时代，领航员依靠它来判断飞船是否偏离了预定航线；当三环的缺口在某一刻对齐，意味着跃迁窗口已经打开。\n\n"
-            "陈列于此的这台仪器，是最后一艘退役民用跃迁船“长夜号”留下的导航核心。"
-        ),
-        "narration": (
-            "曲率仪，三环。三只钛环对应航向、俯仰与时间偏移，彼此嵌套，围绕着一枚紫色的晶核缓缓旋转。"
-            "在曲率航行时代，领航员依靠它判断飞船是否偏离航线。当三环的缺口在某刻对齐，就意味着一扇跃迁窗口已经打开。"
-        ),
-        "voice": "zh-CN-YunxiNeural",
-        "model_src": "R03_curvature_gyro.glb",
-        "fragment_src": "R03_curvature_gyro_fragments.glb",
-        "cover_src": REVIEW_DIR / "artifacts" / "R03_curvature_gyro_whole.png",
-        "audio_file": "R03_curvature_gyro.mp3",
-        "model_file": "R03_curvature_gyro.glb",
-        "pedestal": (-5.2, 0.95, 2.7),
-        "yaw": 15.0,
-        "scale": 1.0,
-        "click_distance": 5.0,
-        "sort_order": 3,
-        "extra_height": 0.0,
-    },
-    {
-        "key": "R04",
-        "code": "R04_PRISM_OBELISK",
-        "name": "棱镜碑",
-        "category": "能源遗物",
-        "era": "星历 2096",
-        "summary": "六棱紫晶方尖碑，会将照到碑身上的光重新折射成七种颜色的能量流。",
-        "description": (
-            "棱镜碑的碑身是一整块六棱紫晶，基座与束带由耐高温的青铜合金包覆，碑身上嵌着一枚发光的符文晶片，与三枚悬浮碎晶形成了某种尚未破解的共振。\n\n"
-            "实验记录表明，当强光照射碑体时，晶体内部会依次亮起七种颜色，并以极低的热损耗输出能量。\n\n"
-            "没人知道它是用什么工艺雕琢出来的——这种晶体在已知的任何星球上都未曾被发现。"
-        ),
-        "narration": (
-            "棱镜碑。一整块六棱紫晶，被青铜基座稳稳托起，碑身周围悬浮着三枚碎晶。"
-            "当强光照射碑体，晶体内部会依次亮起七种颜色，并以极低的热损耗输出能量。至今没有人知道，这种晶体来自哪一颗星球。"
-        ),
-        "voice": "zh-CN-XiaoyiNeural",
-        "model_src": "R04_prism_obelisk.glb",
-        "fragment_src": "R04_prism_obelisk_fragments.glb",
-        "cover_src": REVIEW_DIR / "artifacts" / "R04_prism_obelisk_whole.png",
-        "audio_file": "R04_prism_obelisk.mp3",
-        "model_file": "R04_prism_obelisk.glb",
-        "pedestal": (-5.2, 0.95, -7.7),
-        "yaw": 0.0,
-        "scale": 1.0,
-        "click_distance": 5.5,
-        "sort_order": 4,
-        "extra_height": 0.0,
-    },
-    {
-        "key": "R05",
-        "code": "R05_GRAVITY_ANCHOR",
-        "name": "引力锚",
-        "category": "轨道构件",
-        "era": "星历 2231",
-        "summary": "沉铁铸就的环形锚具，曾用于固定整座空间站，使其悬停在引力井的边缘。",
-        "description": (
-            "引力锚主体是一只厚重的沉铁环，四只黄铜夹块均匀分布在环身，中轴悬垂着一枚翡翠色的能量核。\n\n"
-            "星历 2231 年，第一批轨道站建设者将它沉入一颗气态巨行星的引力井边缘，用以稳住尚未合拢的站体结构。\n\n"
-            "任务结束之后，引力锚被回收并送入星骸馆保存。即使已经过去了近百年，它的能量核依然保持着稳定的微光。"
-        ),
-        "narration": (
-            "引力锚。厚重的沉铁环，四只黄铜夹块，以及悬垂在中轴上的一枚翡翠色能量核。"
-            "星历二二三一年，建设者们把它沉入一颗气态巨行星的引力井边缘，用来稳住尚未合拢的空间站结构。"
-            "近百年过去，它的能量核依然亮着微光。"
-        ),
-        "voice": "zh-CN-YunxiNeural",
-        "model_src": "R05_gravity_anchor.glb",
-        "fragment_src": "R05_gravity_anchor_fragments.glb",
-        "cover_src": REVIEW_DIR / "artifacts" / "R05_gravity_anchor_whole.png",
-        "audio_file": "R05_gravity_anchor.mp3",
-        "model_file": "R05_gravity_anchor.glb",
-        "pedestal": (5.2, 0.95, -7.7),
-        "yaw": 0.0,
-        "scale": 1.0,
-        "click_distance": 5.5,
-        "sort_order": 5,
-        "extra_height": 0.0,
-    },
 ]
-
 
 # ---------------------------------------------------------------------------
 # 工具函数
@@ -351,6 +276,18 @@ def load_sizes() -> dict[str, tuple[float, float, float]]:
         if bb:
             mn, mx = bb["min"], bb["max"]
             sizes["R01"] = (mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2])
+    if STATS_FOU.is_file():
+        fou = json.loads(STATS_FOU.read_text(encoding="utf-8"))
+        m = fou.get("measured_cm") or {}
+        if m:
+            # (宽=含双耳, 深=腹径, 高)
+            sizes["CN01"] = (m["width_with_ears_cm"] / 100, m["depth_cm"] / 100, m["height_cm"] / 100)
+    if STATS_LEAF.is_file():
+        leaf = json.loads(STATS_LEAF.read_text(encoding="utf-8"))
+        m = leaf.get("measured_cm") or {}
+        if m:
+            # (宽=叠放总宽, 深=叠放总进深, 高=整体高)
+            sizes["SS02"] = (m["total_width_cm"] / 100, m["total_depth_cm"] / 100, m["total_height_cm"] / 100)
     return sizes
 
 
@@ -366,7 +303,7 @@ def main() -> int:
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. 展厅模型
-    hall_src = EXPORT_DIR / "S1_hall.glb"
+    hall_src = EXPORT_DIR / "HALL_maritime_gallery.glb"
     if not hall_src.is_file():
         raise FileNotFoundError(f"缺少展厅模型：{hall_src}")
     shutil.copy2(hall_src, MODELS_DIR / "hall.glb")
@@ -382,7 +319,7 @@ def main() -> int:
     audios: list[dict] = [
         {
             "key": "guide",
-            "name": "星骸馆·展厅引导语音",
+            "name": "港通天下 · 展厅引导语音",
             "audio_type": "hall_guide",
             "file_path": f"/static/audio/{guide_file}",
             "duration_sec": guide_dur,
@@ -396,16 +333,21 @@ def main() -> int:
         key = item["key"]
         code = item["code"]
 
-        # 模型文件
+        # 模型文件（碎片模型可选：未提供时前端走实时 Voronoi 碎裂）
         model_src = EXPORT_DIR / item["model_src"]
-        frag_src = EXPORT_DIR / item["fragment_src"]
+        frag_name = item.get("fragment_src")
+        frag_src = EXPORT_DIR / frag_name if frag_name else None
         model_dst = MODELS_DIR / item["model_file"]
-        frag_dst = MODELS_DIR / item["model_file"].replace(".glb", "_fragments.glb")
         if not model_src.is_file():
             raise FileNotFoundError(f"缺少文物模型：{model_src}")
         shutil.copy2(model_src, model_dst)
-        shutil.copy2(frag_src, frag_dst)
-        log(f"{code}：模型 {model_dst.name}（{model_dst.stat().st_size} B），碎片 {frag_dst.name}（{frag_dst.stat().st_size} B）")
+        if frag_src is not None:
+            frag_dst = MODELS_DIR / item["model_file"].replace(".glb", "_fragments.glb")
+            shutil.copy2(frag_src, frag_dst)
+            log(f"{code}：模型 {model_dst.name}（{model_dst.stat().st_size} B），碎片 {frag_dst.name}（{frag_dst.stat().st_size} B）")
+        else:
+            frag_dst = None
+            log(f"{code}：模型 {model_dst.name}（{model_dst.stat().st_size} B），无预切碎片（实时碎裂）")
 
         # 封面
         cover_dst = COVERS_DIR / item["model_file"].replace(".glb", ".webp")
@@ -446,7 +388,7 @@ def main() -> int:
                 "description": item["description"],
                 "cover_image_path": f"/static/images/covers/{cover_dst.name}",
                 "model_path": f"/static/models/{model_dst.name}",
-                "fragment_model_path": f"/static/models/{frag_dst.name}",
+                "fragment_model_path": f"/static/models/{frag_dst.name}" if frag_dst else None,
                 "audio_key": audio_key,
                 "transform": {
                     "position": [float(px), pos_y, float(pz)],
@@ -466,7 +408,11 @@ def main() -> int:
         log(f"{code}：摆放在 ({px}, {pos_y}, {pz})，模型高 {h:.3f}m")
 
     manifest = {
-        "hall": {"model_url": "/static/models/hall.glb", "spawn": [0.0, 0.0, 7.2]},
+        "hall": {
+            "name": "港通天下 · 海洋文明叙事展厅",
+            "model_url": "/static/models/hall.glb",
+            "spawn": [0.0, 0.0, 9.3],
+        },
         "audios": audios,
         "artifacts": artifacts,
     }
