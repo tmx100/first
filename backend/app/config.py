@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "星骸馆 · 线上科幻文物展览馆 API"
+    app_name: str = "港通天下 · 海洋文明叙事展厅 API"
     api_prefix: str = "/api/v1"
 
     # 数据库：默认 MySQL；测试可用 SQLite

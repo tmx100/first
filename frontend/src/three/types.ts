@@ -16,6 +16,10 @@ export interface ArtifactRuntime {
   meshes: THREE.Mesh[]
   /** 高亮前备份的材质参数（材质为每件文物独立克隆，修改互不影响） */
   materialBackup: Map<THREE.Material, MaterialBackup>
+  /** 边缘泛光壳（沿法线外扩的背面壳，只在轮廓周围发光，不改变文物本体颜色） */
+  glowMaterials: THREE.ShaderMaterial[]
+  /** 当前基础泛光强度（手持时用于呼吸脉动） */
+  glowBaseOpacity: number
   initialPosition: THREE.Vector3
   initialRotation: THREE.Euler
   initialScale: number
@@ -48,6 +52,9 @@ export interface XrState {
   presenting: boolean
 }
 
+/** 展厅照明模式：normal 常规暖光照明 / exhibition 仅保留照射浮雕墙与文物的展陈射灯 */
+export type LightingMode = 'normal' | 'exhibition'
+
 /** 引擎 → Vue 界面的事件回调 */
 export interface EngineCallbacks {
   onLoadProgress?: (ratio: number, label: string) => void
@@ -62,6 +69,10 @@ export interface EngineCallbacks {
   onNarrationEnded?: () => void
   onXrChange?: (state: XrState) => void
   onToast?: (message: string, type?: ToastType) => void
+  /** 按下/再次按下墙面灯光开关时触发（常规照明 ↔ 展陈射灯） */
+  onLightingChange?: (mode: LightingMode) => void
+  /** 准星/指针悬停在墙面灯光开关上 */
+  onSwitchHoverChange?: (hovered: boolean) => void
   /** 渲染画质/性能状态变化（初始化、探测到软件渲染、动态降分辨率时触发） */
   onPerfChange?: (info: PerfInfo) => void
 }
