@@ -35,6 +35,24 @@
       "duration_sec": 31.2,
       "file_size_bytes": 187200,
       "status": 1
+    },
+    {
+      "key": "audio_MOD01",
+      "name": "1958·世界第一台岸边集装箱装卸岸桥·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/MOD01_container_crane.mp3",
+      "duration_sec": 36.62,
+      "file_size_bytes": 219744,
+      "status": 1
+    },
+    {
+      "key": "audio_SH01",
+      "name": "北宋·明州神舟·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/SH01_song_shenzhou.mp3",
+      "duration_sec": 43.25,
+      "file_size_bytes": 259488,
+      "status": 1
     }
   ],
   "artifacts": [
@@ -77,6 +95,8 @@
       "interact": {
         "pickable": true,
         "fracturable": true,
+        "explodable": true,
+        "movable": true,
         "click_distance": 6.0
       },
       "status": 1,
@@ -121,10 +141,104 @@
       "interact": {
         "pickable": true,
         "fracturable": true,
+        "explodable": true,
+        "movable": true,
         "click_distance": 6.0
       },
       "status": 1,
       "sort_order": 2
+    },
+    {
+      "code": "MOD01_CONTAINER_CRANE",
+      "name": "1958·世界第一台岸边集装箱装卸岸桥",
+      "category": "港口机械",
+      "era": "1958",
+      "summary": "1958 年问世的岸边集装箱装卸岸桥（1:40 模型）：蓝色 A 型门式钢架、54 m 海侧悬臂与白色机房。",
+      "description": "岸边集装箱装卸岸桥（Ship-to-Shore Gantry Crane，简称岸桥）是集装箱码头前沿的主力装卸设备。1958 年，世界第一台岸桥投入使用，集装箱运输从此由码头岸壁走向规模化；宁波中国港口博物馆藏有其实物。\n\n本件按 1:40 制作：蓝色 A 型箱形门式钢架总高 40 米、大车轨距 10.5 米、门架轮距 11.4 米；箱形桁架臂架自铰点向海侧前伸 54 米、陆侧后伸 9 米，由塔顶滑轮组经拉杆与背拉杆悬吊。白色机房长侧面书「CHINA PORT MUSEUM」并饰港口博物馆馆徽；黄色小车沿臂架运行，四根钢丝绳吊挂 12.2 × 2.44 米的集装箱吊具；后支腿外侧设斜梯与三层休息平台，臂架两侧设走道与栏杆。\n\n模型以 Blender 参数化建模：门架、臂架、机房、梯道与大车台车为实体几何，漆面由可平铺贴图（底色 / 法线 / 粗糙金属度）与机房馆名贴图呈现，全部内嵌于 GLB，便于 Web 端轻量展示。",
+      "cover_image_path": "/static/images/covers/MOD01_container_crane.webp",
+      "model_path": "/static/models/MOD01_container_crane.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_MOD01",
+      "transform": {
+        "position": [
+          -6.7805,
+          1.4107,
+          5.6093
+        ],
+        "rotation": [
+          0.0,
+          -230.4,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          1.467,
+          0.921,
+          0.361
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": true,
+        "explodable": true,
+        "movable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 3
+    },
+    {
+      "code": "SH01_SONG_SHENZHOU",
+      "name": "北宋·明州神舟",
+      "category": "古船复原模型",
+      "era": "北宋",
+      "summary": "北宋明州建造的远洋使船「神舟」复原船模：尖底宽体、首尾高昂，三桅竹篾硬帆，多层甲板与艉楼舱室，见证宋代明州造船业与海上丝绸之路的繁盛。",
+      "description": "北宋元丰元年（1078 年）与宣和五年（1123 年），朝廷两次在明州（今宁波）建造出使高丽的「神舟」。宣和五年的使团由两艘神舟与六艘客舟组成，自明州港启航。宋代明州是全国重要的对外贸易港与造船中心，明州船场还承担官船建造，造船规模宏大。\n\n本件为神舟复原船模（船长 13.04 米、最大船宽 3.45 米、总高 7.54 米），参照文献记载与宋代海船考古材料复原：尖底 V 形横剖面、宽体、首尾高昂；船体以 10 道肋板与 5 道水密舱壁构成骨架，外覆木板船壳；三桅（首桅、主桅、尾桅）悬挂竹篾硬帆，帆面设横向竹撑道，可升降、可转动受风；主甲板随首尾起翘，下设底舱甲板；艉部高起三层艉楼舱室，重檐翘角、檐角悬灯笼，伸出大舵柄操纵艉部大舵；舷侧通长设栏杆，甲板置绞缆盘、货舱口格栅、艉部小艇与船首双石锚。\n\n模型以 Blender 参数化建造，共 22 个命名部件（左右舷船壳、艉封板、龙骨、肋板与水密舱壁、底舱与主甲板、艉楼、艏楼、栏杆、三桅三帆、大舵、锚、小艇等），深棕旧木贴图为 1024×1024 可平铺底色 / 法线 / 粗糙金属度贴图，全部内嵌于 GLB。展陈于展厅正中央的椭圆形潮池中，龙骨以下没入池面；选中后按 E 可展开结构分解，逐层查看船壳、骨架、甲板、舱室与桅帆。",
+      "cover_image_path": "/static/images/covers/SH01_song_shenzhou.webp",
+      "model_path": "/static/models/SH01_song_shenzhou.glb",
+      "fragment_model_path": null,
+      "audio_key": "audio_SH01",
+      "transform": {
+        "position": [
+          0.0,
+          2.0012,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          12.518,
+          5.654,
+          3.518
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "fracturable": false,
+        "explodable": true,
+        "movable": false,
+        "click_distance": 15.0
+      },
+      "status": 1,
+      "sort_order": 4
     }
   ]
 }

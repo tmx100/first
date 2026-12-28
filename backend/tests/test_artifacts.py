@@ -95,7 +95,7 @@ def test_admin_artifact_crud_lifecycle(client, admin_headers):
     assert created["audio"] is None
     assert created["status"] == 1
     assert created["transform"]["position"] == [0.0, 1.2, 0.0]
-    assert created["interact"] == {"pickable": True, "fracturable": True, "click_distance": 5.0}
+    assert created["interact"] == {"pickable": True, "fracturable": True, "explodable": True, "movable": True, "click_distance": 5.0}
 
     # 新文物立即出现在展厅场景中，场景版本号随数据变化
     assert aid in _scene_ids(client, admin_headers)
@@ -135,7 +135,7 @@ def test_admin_artifact_crud_lifecycle(client, admin_headers):
     assert data["audio"]["id"] == core_audio["id"]
     assert data["transform"] == {"position": [1.0, 2.0, 3.0], "rotation": [0.0, 45.0, 0.0], "scale": 1.5}
     assert data["collider"] == {"size": [1.0, 1.2, 1.0], "offset": [0.0, 0.6, 0.0]}
-    assert data["interact"] == {"pickable": False, "fracturable": False, "click_distance": 3.5}
+    assert data["interact"] == {"pickable": False, "fracturable": False, "explodable": True, "movable": True, "click_distance": 3.5}
     assert data["sort_order"] == 5
 
     # 展厅同步到更新后的数据

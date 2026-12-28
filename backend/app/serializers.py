@@ -6,7 +6,7 @@ from typing import Any
 
 from .models import Artifact, Audio, User
 
-DEFAULT_INTERACT = {"pickable": True, "fracturable": True, "click_distance": 5.0}
+DEFAULT_INTERACT = {"pickable": True, "fracturable": True, "explodable": True, "movable": True, "click_distance": 5.0}
 
 
 def _iso(dt: datetime | None) -> str | None:

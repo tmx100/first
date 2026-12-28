@@ -37,6 +37,8 @@ STATS_BATCH = ROOT / "assets" / "tmp" / "artifacts_stats.json"
 STATS_CORE = ROOT / "assets" / "tmp" / "relic_stats.json"
 STATS_FOU = ROOT / "assets" / "tmp" / "fou_stats.json"
 STATS_LEAF = ROOT / "assets" / "tmp" / "leaf_stats.json"
+STATS_CRANE = ROOT / "assets" / "tmp" / "crane_stats.json"
+STATS_SHIP = ROOT / "assets" / "tmp" / "ship_stats.json"
 
 FFMPEG_CANDIDATES = [
     r"C:\Users\tml15\AppData\Local\Programs\StellarPlayer\ffmpeg.exe",
@@ -59,11 +61,16 @@ GUIDE_TEXT = (
 GUIDE_VOICE = "zh-CN-XiaoxiaoNeural"
 
 # ---------------------------------------------------------------------------
-# 在展文物（当前 2 件），摆放参数取自展厅布局 assets/tmp/hall_layout.json：
+# 在展文物（当前 4 件），摆放参数取自展厅布局 assets/tmp/hall_layout.json：
 # 参观动线：入口右转沿 θ 递增依次 序厅(Z1) → 第一~第三篇章 → 终章(Z5)
 #   CN01 青铜缶：序厅 Z1-2，θ=332.4°、台面高 0.90，three 坐标 (7.7986, 0.90, 4.077)；yaw=-117.6°（θ-450°）
 #   SS02 金叶子：第一篇章 Z2-2，θ=378.2°、台面高 0.90，three 坐标 (8.3598, 0.90, -2.7485)；yaw=-71.8°
+#   MOD01 岸桥：终章 Z5-1，θ=219.6°、台面高 0.90，three 坐标 (-6.7805, 0.90, 5.6093)；yaw=-230.4°（=129.6°）
+#   SH01 神舟：展厅正中央（厅心潮池，池面椭圆 rx=6.95、rz=2.78），船体长轴沿 X 轴（yaw=0），
+#              剑底以下没入池面：position y = center_pre_z − pool_sink（模型导出时已按包围盒中心居中）
 # yaw 单位度，使文物正面朝向厅心；模型原点为包围盒中心 → position y = 台面高 + 模型高/2 + 0.01
+# 注：MOD01 为 1:40 展示模型，XY 原点在门架中心（不是包围盒中心），position 直接落在展台中心
+# 注：interact 除 pickable / fracturable / click_distance 外，另支持 explodable（结构分解）与 movable（可拾取移动）
 # ---------------------------------------------------------------------------
 ARTIFACTS = [
     {
@@ -132,6 +139,94 @@ ARTIFACTS = [
         "click_distance": 6.0,
         "sort_order": 2,
         "extra_height": 0.0,
+    },
+    {
+        "key": "MOD01",
+        "code": "MOD01_CONTAINER_CRANE",
+        "name": "1958·世界第一台岸边集装箱装卸岸桥",
+        "category": "港口机械",
+        "era": "1958",
+        "summary": "1958 年问世的岸边集装箱装卸岸桥（1:40 模型）：蓝色 A 型门式钢架、54 m 海侧悬臂与白色机房。",
+        "description": (
+            "岸边集装箱装卸岸桥（Ship-to-Shore Gantry Crane，简称岸桥）是集装箱码头前沿的主力装卸设备。"
+            "1958 年，世界第一台岸桥投入使用，集装箱运输从此由码头岸壁走向规模化；宁波中国港口博物馆藏有其实物。\n\n"
+            "本件按 1:40 制作：蓝色 A 型箱形门式钢架总高 40 米、大车轨距 10.5 米、门架轮距 11.4 米；"
+            "箱形桁架臂架自铰点向海侧前伸 54 米、陆侧后伸 9 米，由塔顶滑轮组经拉杆与背拉杆悬吊。"
+            "白色机房长侧面书「CHINA PORT MUSEUM」并饰港口博物馆馆徽；黄色小车沿臂架运行，"
+            "四根钢丝绳吊挂 12.2 × 2.44 米的集装箱吊具；后支腿外侧设斜梯与三层休息平台，臂架两侧设走道与栏杆。\n\n"
+            "模型以 Blender 参数化建模：门架、臂架、机房、梯道与大车台车为实体几何，"
+            "漆面由可平铺贴图（底色 / 法线 / 粗糙金属度）与机房馆名贴图呈现，全部内嵌于 GLB，便于 Web 端轻量展示。"
+        ),
+        "narration": (
+            "一九五八年，世界第一台岸边集装箱装卸岸桥投入使用，集装箱运输由此走上规模化。"
+            "这件模型按一比四十制作：蓝色 A 型门式钢架高四十米，大车轨距十点五米；"
+            "箱形桁架臂架向海侧前伸五十四米，由塔顶滑轮组和拉杆吊起。"
+            "白色机房侧面写着中国港口博物馆的英文馆名；黄色小车沿臂架运行，用四根钢丝绳吊起集装箱吊具。"
+            "从木舟到岸桥，港口装卸的变迁，正是港通天下的缩影。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "MOD01_CONTAINER_CRANE.glb",
+        "fragment_src": None,
+        "cover_src": REVIEW_DIR / "artifacts" / "MOD01_CONTAINER_CRANE_whole.png",
+        "audio_file": "MOD01_container_crane.mp3",
+        "model_file": "MOD01_container_crane.glb",
+        "pedestal": (-6.7805, 0.90, 5.6093),
+        "yaw": -230.4,
+        "scale": 1.0,
+        "click_distance": 6.0,
+        "sort_order": 3,
+        "extra_height": 0.0,
+    },
+    {
+        "key": "SH01",
+        "code": "SH01_SONG_SHENZHOU",
+        "name": "北宋·明州神舟",
+        "category": "古船复原模型",
+        "era": "北宋",
+        "summary": "北宋明州建造的远洋使船「神舟」复原船模：尖底宽体、首尾高昂，三桅竹篾硬帆，多层甲板与艉楼舱室，见证宋代明州造船业与海上丝绸之路的繁盛。",
+        "description": (
+            "北宋元丰元年（1078 年）与宣和五年（1123 年），朝廷两次在明州（今宁波）建造出使高丽的「神舟」。"
+            "宣和五年的使团由两艘神舟与六艘客舟组成，自明州港启航。宋代明州是全国重要的对外贸易港与造船中心，"
+            "明州船场还承担官船建造，造船规模宏大。\n\n"
+            "本件为神舟复原船模（船长 13.04 米、最大船宽 3.45 米、总高 7.54 米），参照文献记载与宋代海船考古材料复原："
+            "尖底 V 形横剖面、宽体、首尾高昂；船体以 10 道肋板与 5 道水密舱壁构成骨架，外覆木板船壳；"
+            "三桅（首桅、主桅、尾桅）悬挂竹篾硬帆，帆面设横向竹撑道，可升降、可转动受风；"
+            "主甲板随首尾起翘，下设底舱甲板；艉部高起三层艉楼舱室，重檐翘角、檐角悬灯笼，伸出大舵柄操纵艉部大舵；"
+            "舷侧通长设栏杆，甲板置绞缆盘、货舱口格栅、艉部小艇与船首双石锚。\n\n"
+            "模型以 Blender 参数化建造，共 22 个命名部件（左右舷船壳、艉封板、龙骨、肋板与水密舱壁、底舱与主甲板、"
+            "艉楼、艏楼、栏杆、三桅三帆、大舵、锚、小艇等），深棕旧木贴图为 1024×1024 可平铺底色 / 法线 / 粗糙金属度贴图，"
+            "全部内嵌于 GLB。展陈于展厅正中央的椭圆形潮池中，龙骨以下没入池面；选中后按 E 可展开结构分解，逐层查看船壳、骨架、甲板、舱室与桅帆。"
+        ),
+        "narration": (
+            "北宋元丰元年和宣和五年，朝廷两次在明州，也就是今天的宁波，建造出使高丽的神舟。"
+            "宣和五年，两艘神舟与六艘客舟从明州港启航。"
+            "这件复原船模长十三米，尖底宽体，首尾高昂；三根桅杆悬挂竹篾硬帆，帆面上有一道道横向竹撑。"
+            "船身以十道肋板和五道水密舱壁为骨架，高起的艉楼里伸出大舵柄，操纵艉部的巨舵。"
+            "巨大的船体与成熟的造船技术，见证了宋代明州作为造船中心与海上丝绸之路重要港口的繁盛。"
+            "选中后按 E 键，还可以展开它的结构分解。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "SH01_SONG_SHENZHOU.glb",
+        "fragment_src": None,
+        "cover_src": REVIEW_DIR / "artifacts" / "SH01_SONG_SHENZHOU_whole.png",
+        "audio_file": "SH01_song_shenzhou.mp3",
+        "model_file": "SH01_song_shenzhou.glb",
+        # 展厅正中央：船体长轴沿 X 轴，水线（龙骨以上 1.20 m）略高于池面；pool_sink 为龙骨线相对池面下沉的展示深度（米）
+        "pedestal": (0.0, 0.0, 0.0),
+        "pool_sink": 0.38,
+        "yaw": 0.0,
+        "scale": 1.0,
+        "click_distance": 15.0,
+        "sort_order": 4,
+        "extra_height": 0.0,
+        # 厅心神舟：固定在潮池中不可拾取；22 个命名部件逐件可拆，但单件碎裂只会切到第一块网格，故不开放破坏
+        "movable": False,
+        "fracturable": False,
+        "explodable": True,
+        "hull_length": 12.08,
+        "hull_beam": 3.44,
+        "draft": 1.2,
+        "mast_top": 5.85,
     },
 ]
 
@@ -288,6 +383,18 @@ def load_sizes() -> dict[str, tuple[float, float, float]]:
         if m:
             # (宽=叠放总宽, 深=叠放总进深, 高=整体高)
             sizes["SS02"] = (m["total_width_cm"] / 100, m["total_depth_cm"] / 100, m["total_height_cm"] / 100)
+    if STATS_CRANE.is_file():
+        crane = json.loads(STATS_CRANE.read_text(encoding="utf-8"))
+        m = crane.get("measured") or {}
+        if m:
+            # 展示模型（1:40）包围盒：x 沿臂架方向（三视图正视横向），y 沿轨距方向，z 为高度
+            sizes["MOD01"] = (m["model_total_x_m"], m["model_total_y_m"], m["model_total_z_m"])
+    if STATS_SHIP.is_file():
+        ship = json.loads(STATS_SHIP.read_text(encoding="utf-8"))
+        m = ship.get("dimensions_m") or {}
+        if m:
+            # 神舟包围盒（three 坐标）：x 为船长（含艉旗与舵），z 为最大船宽，y 为总高（龙骨底至桅旗）
+            sizes["SH01"] = (m["length"], m["beam"], m["height"])
     return sizes
 
 
@@ -373,11 +480,22 @@ def main() -> int:
         w, d, h = sizes.get(key, (0.8, 0.8, 0.8))
         scale = float(item["scale"])
         px, top, pz = item["pedestal"]
-        pos_y = round(top + (h * scale) / 2 + float(item.get("extra_height", 0.0)) + 0.01, 4)
-        collider = {
-            "size": [round(w * scale * 0.88, 3), round(h * scale * 0.92, 3), round(d * scale * 0.88, 3)],
-            "offset": [0.0, 0.0, 0.0],
-        }
+        if item.get("pool_sink") is not None:
+            # 厅心潮池：剑底以下没入池面。模型已按包围盒中心居中，包围盒中心高度 center_pre_z 处对应 y=0，
+            # 令展示坐标 z_pre = pool_sink 落到地面 → position y = center_pre_z − pool_sink
+            ship = json.loads(STATS_SHIP.read_text(encoding="utf-8"))
+            center_z = float(ship["center_pre"][2])
+            pos_y = round((center_z - float(item["pool_sink"])) * scale, 4)
+            collider = {
+                "size": [round(w * scale * 0.96, 3), round(h * scale * 0.75, 3), round(d * scale * 1.02, 3)],
+                "offset": [0.0, 0.0, 0.0],
+            }
+        else:
+            pos_y = round(top + (h * scale) / 2 + float(item.get("extra_height", 0.0)) + 0.01, 4)
+            collider = {
+                "size": [round(w * scale * 0.88, 3), round(h * scale * 0.92, 3), round(d * scale * 0.88, 3)],
+                "offset": [0.0, 0.0, 0.0],
+            }
         artifacts.append(
             {
                 "code": code,
@@ -398,14 +516,16 @@ def main() -> int:
                 "collider": collider,
                 "interact": {
                     "pickable": True,
-                    "fracturable": True,
+                    "fracturable": bool(item.get("fracturable", True)),
+                    "explodable": bool(item.get("explodable", True)),
+                    "movable": bool(item.get("movable", True)),
                     "click_distance": float(item["click_distance"]),
                 },
                 "status": 1,
                 "sort_order": int(item["sort_order"]),
             }
         )
-        log(f"{code}：摆放在 ({px}, {pos_y}, {pz})，模型高 {h:.3f}m")
+        log(f"{code}：摆放在 ({px}, {pos_y}, {pz})，模型高 {h:.3f}m，交互 {artifacts[-1]['interact']}")
 
     manifest = {
         "hall": {

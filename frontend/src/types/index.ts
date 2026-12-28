@@ -43,6 +43,10 @@ export interface ArtifactCollider {
 export interface ArtifactInteract {
   pickable: boolean
   fracturable: boolean
+  /** 是否可在展厅中展开结构分解（缺省视为允许） */
+  explodable?: boolean
+  /** 是否可按 F 拾取移动（缺省视为允许；固定展品为 false，仍可点选查看） */
+  movable?: boolean
   click_distance: number
 }
 

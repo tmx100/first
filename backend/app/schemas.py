@@ -85,6 +85,10 @@ class ColliderIn(BaseModel):
 class InteractIn(BaseModel):
     pickable: bool = True
     fracturable: bool = True
+    # 是否允许在展厅内做结构分解（E 键 / 信息面板「分解」按钮）；单部件整体文物可设为 False
+    explodable: bool = True
+    # 是否允许按 F 拾取移动；固定在展台 / 厅心潮池中的大型展品设为 False（仍可点选查看）
+    movable: bool = True
     click_distance: float = Field(default=5.0, ge=1.0, le=15.0)
 
 

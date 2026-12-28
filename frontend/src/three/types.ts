@@ -8,11 +8,20 @@ export interface MaterialBackup {
   color: THREE.Color
 }
 
+/** 一个可分解部件：obj 的初始局部位置 base + 分解满位移 offset（父节点坐标系） */
+export interface ExplodePart {
+  obj: THREE.Object3D
+  base: THREE.Vector3
+  offset: THREE.Vector3
+}
+
 /** 一件文物在运行时的全部状态 */
 export interface ArtifactRuntime {
   info: ArtifactInfo
   /** 文物根节点（直接挂在 artifactsRoot 下，位置即展台世界坐标） */
   root: THREE.Group
+  /** 原始模型根节点（GLB 的 gltf.scene，挂在 root 下） */
+  model: THREE.Object3D
   meshes: THREE.Mesh[]
   /** 高亮前备份的材质参数（材质为每件文物独立克隆，修改互不影响） */
   materialBackup: Map<THREE.Material, MaterialBackup>
@@ -31,6 +40,14 @@ export interface ArtifactRuntime {
   held: boolean
   /** 是否被移动过（重置时恢复初始位置） */
   moved: boolean
+  /** 结构分解：当前是否处于分解态 */
+  exploded: boolean
+  /** 分解进度（0 = 组合，1 = 完全展开）与目标进度 */
+  explodeT: number
+  explodeTarget: number
+  /** 分解方案（首次点击「分解」时惰性构建；null 且 built=true 表示无法分解） */
+  explodeParts: ExplodePart[] | null
+  explodeBuilt: boolean
 }
 
 export type ToastType = 'info' | 'success' | 'warn' | 'error'
@@ -64,6 +81,8 @@ export interface EngineCallbacks {
   onSelectChange?: (artifact: ArtifactInfo | null) => void
   onHoldChange?: (artifactId: number | null) => void
   onFractureChange?: (artifactId: number, fractured: boolean) => void
+  /** 结构分解状态变化（展开 / 复原） */
+  onExplodeChange?: (artifactId: number, exploded: boolean) => void
   onLockChange?: (locked: boolean) => void
   onGuideBlocked?: () => void
   onNarrationEnded?: () => void
