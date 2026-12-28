@@ -113,6 +113,7 @@
             <div class="tags">
               <span v-if="selected.era" class="tag era">{{ selected.era }}</span>
               <span v-if="selected.category" class="tag">{{ selected.category }}</span>
+              <span v-if="isExplodedSelected" class="tag exploded">已分解</span>
               <span v-if="isFracturedSelected" class="tag danger">已碎裂</span>
             </div>
           </div>
@@ -151,11 +152,21 @@
         <div class="info-actions">
           <el-button
             :type="heldId === selected.id ? 'warning' : 'primary'"
-            :disabled="isFracturedSelected || !selected.interact.pickable"
+            :disabled="isFracturedSelected || !selected.interact.pickable || selected.interact.movable === false"
             @click="engine?.togglePickup()"
           >
             <el-icon><Pointer /></el-icon>
             <span>{{ heldId === selected.id ? '放下 (F)' : '拾取 (F)' }}</span>
+          </el-button>
+          <el-button
+            v-if="canExplodeSelected"
+            :type="isExplodedSelected ? 'warning' : 'default'"
+            :plain="!isExplodedSelected"
+            :disabled="isFracturedSelected"
+            @click="engine?.toggleExplodeSelected()"
+          >
+            <el-icon><Operation /></el-icon>
+            <span>{{ isExplodedSelected ? '组合 (E)' : '分解 (E)' }}</span>
           </el-button>
           <el-button type="danger" plain :disabled="isFracturedSelected || !selected.interact.fracturable" @click="engine?.fractureSelected()">
             <el-icon><MagicStick /></el-icon><span>破坏 (B)</span>
@@ -164,7 +175,15 @@
             <el-icon><RefreshLeft /></el-icon><span>重置 (R)</span>
           </el-button>
         </div>
-        <p v-if="selected.interact && !selected.interact.pickable" class="restricted-note">该文物被固定在展台上，不可拾取</p>
+        <p v-if="selected.interact && (!selected.interact.pickable || selected.interact.movable === false)" class="restricted-note">
+          {{
+            !selected.interact.pickable
+              ? '该文物固定在展台上，不可拾取；仍可点选查看、破坏或重置'
+              : selected.interact.fracturable === false
+                ? '该文物固定于厅心潮池中，不可拾取或破坏；可按 E 展开结构分解，R 重置，切换选中自动复原'
+                : '该文物固定于厅心潮池中，不可拾取；可按 E 展开结构分解，或按 B 破坏、R 重置'
+          }}
+        </p>
       </aside>
     </transition>
 
@@ -215,7 +234,7 @@
           </template>
           <template v-else-if="selected">
             <span class="action-dot" :class="{ danger: isFracturedSelected }"></span>
-            <span>已选中「{{ selected.name }}」{{ isFracturedSelected ? ' · 已碎裂，点击重置恢复原样' : '' }}</span>
+            <span>已选中「{{ selected.name }}」{{ isFracturedSelected ? ' · 已碎裂，点击重置恢复原样' : isExplodedSelected ? ' · 已展开结构分解，按 E 组合复原' : '' }}</span>
           </template>
           <template v-else>
             <span class="action-dot dim"></span>
@@ -223,10 +242,19 @@
           </template>
         </div>
         <div class="action-buttons">
-          <button class="hud-btn" :disabled="!selected || isFracturedSelected" @click="engine?.togglePickup()">
+          <button class="hud-btn" :disabled="!selected || isFracturedSelected || selected.interact.movable === false" @click="engine?.togglePickup()">
             <kbd>F</kbd><span>{{ heldId !== null ? '放下' : '拾取' }}</span>
           </button>
-          <button class="hud-btn danger" :disabled="!selected || isFracturedSelected" @click="engine?.fractureSelected()">
+          <button
+            v-if="canExplodeSelected"
+            class="hud-btn"
+            :class="{ active: isExplodedSelected }"
+            :disabled="isFracturedSelected"
+            @click="engine?.toggleExplodeSelected()"
+          >
+            <kbd>E</kbd><span>{{ isExplodedSelected ? '组合' : '分解' }}</span>
+          </button>
+          <button class="hud-btn danger" :disabled="!selected || isFracturedSelected || selected.interact.fracturable === false" @click="engine?.fractureSelected()">
             <kbd>B</kbd><span>破坏</span>
           </button>
           <button class="hud-btn" :disabled="!selected && !anyChanged" @click="engine?.resetSelected()">
@@ -240,8 +268,8 @@
     <div v-show="phase === 'exploring'" class="control-hint glass-soft">
       <template v-if="xr.presenting">VR 模式：手柄摇杆移动 · 扳机选中文物</template>
       <template v-else-if="heldId !== null">手持模式：移动鼠标拖动文物 · 滚轮调节远近 · 松开 <kbd>F</kbd> 或点击左键放下</template>
-      <template v-else-if="locked"><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 加速 · 鼠标转向 · 左键查看文物 · <kbd>F</kbd> 拾取 · <kbd>Esc</kbd> 释放鼠标</template>
-      <template v-else><kbd>WASD</kbd> 移动 · 点击文物查看 · <kbd>F</kbd> 拾取 · <kbd>Shift</kbd> 加速 · 入口墙面的灯光开关可切换展陈射灯</template>
+      <template v-else-if="locked"><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 加速 · 鼠标转向 · 左键查看文物 · <kbd>F</kbd> 拾取 · <kbd>E</kbd> 分解 · <kbd>Esc</kbd> 释放鼠标</template>
+      <template v-else><kbd>WASD</kbd> 移动 · 点击文物查看 · <kbd>F</kbd> 拾取 · <kbd>E</kbd> 结构分解 · 入口墙面的灯光开关可切换展陈射灯</template>
     </div>
 
     <!-- ============ 提示消息 ============ -->
@@ -261,8 +289,9 @@
         <div class="help-row"><kbd>鼠标</kbd><span>点击画面锁定鼠标自由转向；按 <kbd>Esc</kbd> 释放鼠标以点击按钮</span></div>
         <div class="help-row"><kbd>左键</kbd><span>点击文物：弹出信息面板并播放讲解语音；未锁定鼠标时点击空白处取消选中</span></div>
         <div class="help-row"><kbd>F</kbd><span>按下拾取选中文物，按住期间移动鼠标拖动、滚轮调节远近，<strong>松开 F 即放下</strong>（也可点击左键或按钮放下）</span></div>
+        <div class="help-row"><kbd>E</kbd><span>结构分解 / 组合选中文物：展开查看总体结构（神舟的分层船壳、骨架、甲板、舱室、桅帆；青铜缶的器身、器盖、铺耳、环耳；金叶子的叠片；岸桥的各层构件），再次按下组合复原；切换或取消选中也会自动复原</span></div>
         <div class="help-row"><kbd>B</kbd><span>破坏选中文物：碎裂成多块并飞散落地（预切碎片 / Voronoi 实时碎裂）</span></div>
-        <div class="help-row"><kbd>R</kbd><span>重置选中文物（未选中时重置全部）：恢复完整模型与初始位置</span></div>
+        <div class="help-row"><kbd>R</kbd><span>重置选中文物（未选中时重置全部）：恢复完整模型、组合状态与初始位置</span></div>
         <div class="help-row"><kbd>开关</kbd><span>入口主墙右侧（导览屏旁）的“展厅灯光”开关：按下关闭基础照明，只留掠射浮雕墙与文物的暖色展陈射灯；再次按下恢复常规照明</span></div>
         <div class="help-row"><kbd>M</kbd><span>静音 / 恢复声音；引导语音与讲解语音互不重叠</span></div>
         <div class="help-row"><kbd>VR</kbd><span>设备支持 WebXR 时可点击右上角“进入 VR”，使用头显与手柄参观（需 HTTPS 或 localhost）</span></div>
@@ -292,6 +321,7 @@ import {
   MagicStick,
   Microphone,
   Mute,
+  Operation,
   Pointer,
   QuestionFilled,
   RefreshLeft,
@@ -331,6 +361,8 @@ const selected = ref<ArtifactInfo | null>(null)
 const hoveredId = ref<number | null>(null)
 const heldId = ref<number | null>(null)
 const fracturedIds = ref<number[]>([])
+/** 处于结构分解态（已展开）的文物 id 列表 */
+const explodedIds = ref<number[]>([])
 const locked = ref(false)
 const guideBlocked = ref(false)
 const helpVisible = ref(false)
@@ -365,7 +397,12 @@ const hoveredArtifact = computed<ArtifactInfo | null>(() => {
   return sceneData.value?.artifacts.find((a) => a.id === hoveredId.value) ?? null
 })
 const isFracturedSelected = computed(() => Boolean(selected.value && fracturedIds.value.includes(selected.value.id)))
-const anyChanged = computed(() => fracturedIds.value.length > 0 || Boolean(selected.value && heldId.value !== null))
+const isExplodedSelected = computed(() => Boolean(selected.value && explodedIds.value.includes(selected.value.id)))
+/** 当前选中文物是否开放结构分解（管理端可将单件文物设为不可分解） */
+const canExplodeSelected = computed(() => Boolean(selected.value && selected.value.interact.explodable !== false))
+const anyChanged = computed(
+  () => fracturedIds.value.length > 0 || explodedIds.value.length > 0 || Boolean(selected.value && heldId.value !== null),
+)
 const guideTime = computed(() => (guideState.playing || guideState.currentTime > 0 ? guideState.currentTime : 0))
 const guideDuration = computed(() => guideState.duration || sceneData.value?.hall_guide?.duration_sec || 0)
 const guidePercent = computed(() => (guideDuration.value > 0 ? Math.min(100, (guideTime.value / guideDuration.value) * 100) : 0))
@@ -453,6 +490,13 @@ const callbacks: EngineCallbacks = {
       if (!fracturedIds.value.includes(id)) fracturedIds.value = [...fracturedIds.value, id]
     } else {
       fracturedIds.value = fracturedIds.value.filter((x) => x !== id)
+    }
+  },
+  onExplodeChange: (id, exploded) => {
+    if (exploded) {
+      if (!explodedIds.value.includes(id)) explodedIds.value = [...explodedIds.value, id]
+    } else {
+      explodedIds.value = explodedIds.value.filter((x) => x !== id)
     }
   },
   onLockChange: (value) => {
@@ -985,6 +1029,11 @@ async function onLogout() {
   background: rgba(255, 107, 122, 0.14);
   border-color: rgba(255, 107, 122, 0.35);
 }
+.tag.exploded {
+  color: #9be8d8;
+  background: rgba(70, 220, 190, 0.14);
+  border-color: rgba(90, 225, 200, 0.38);
+}
 .info-summary {
   margin: 0;
   padding: 10px 12px;
@@ -1281,6 +1330,12 @@ async function onLogout() {
   background: rgba(255, 107, 122, 0.26);
   border-color: rgba(255, 107, 122, 0.7);
   box-shadow: 0 0 16px rgba(255, 107, 122, 0.3);
+}
+.hud-btn.active {
+  border-color: rgba(90, 225, 200, 0.65);
+  background: rgba(70, 220, 190, 0.22);
+  color: #d6fff4;
+  box-shadow: 0 0 16px rgba(70, 220, 190, 0.28);
 }
 .hud-btn:disabled {
   opacity: 0.38;

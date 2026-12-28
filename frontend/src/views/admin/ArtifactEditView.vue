@@ -140,6 +140,14 @@
                 <el-switch v-model="form.fracturable" />
                 <span>可破坏（显示“破坏”按钮）</span>
               </label>
+              <label class="check-line">
+                <el-switch v-model="form.explodable" />
+                <span>可分解（显示“分解”按钮）</span>
+              </label>
+              <label class="check-line">
+                <el-switch v-model="form.movable" />
+                <span>可拾取移动（关闭后固定在原位）</span>
+              </label>
               <el-form-item label="可点击距离（米）" class="inline-item">
                 <el-input-number v-model="form.click_distance" :min="1" :max="15" :step="0.5" :precision="1" controls-position="right" />
               </el-form-item>
@@ -316,6 +324,8 @@ const form = reactive({
   collider_offset: [0, 0, 0] as [number, number, number],
   pickable: true,
   fracturable: true,
+  explodable: true,
+  movable: true,
   click_distance: 5,
   status: 1,
   sort_order: 0,
@@ -443,6 +453,8 @@ function fillForm(a: ArtifactInfo) {
   }
   form.pickable = a.interact.pickable
   form.fracturable = a.interact.fracturable
+  form.explodable = a.interact.explodable !== false
+  form.movable = a.interact.movable !== false
   form.click_distance = a.interact.click_distance
   form.status = a.status
   form.sort_order = a.sort_order
@@ -491,6 +503,8 @@ function buildPayload(): ArtifactPayload {
     interact: {
       pickable: form.pickable,
       fracturable: form.fracturable,
+      explodable: form.explodable,
+      movable: form.movable,
       click_distance: Number(form.click_distance),
     },
     status: form.status,

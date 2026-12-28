@@ -111,8 +111,11 @@ def render_still(scene, filepath: str | Path) -> None:
     bpy.ops.render.render(write_still=True)
 
 
-def export_glb(filepath: str | Path, objects: list[bpy.types.Object]) -> None:
-    """仅导出指定对象为 GLB（Y 轴向上，应用修改器，不含相机与灯光）。"""
+def export_glb(filepath: str | Path, objects: list[bpy.types.Object], extras: bool = False) -> None:
+    """仅导出指定对象为 GLB（Y 轴向上，应用修改器，不含相机与灯光）。
+
+    extras=True 时把对象自定义属性（如分解偏移 explode）写入 glTF node.extras，供前端读取。
+    """
     filepath = str(filepath)
     Path(filepath).parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
@@ -134,7 +137,7 @@ def export_glb(filepath: str | Path, objects: list[bpy.types.Object]) -> None:
         export_texcoords=True,
         export_normals=True,
         export_tangents=False,
-        export_extras=False,
+        export_extras=extras,
         export_animations=False,
     )
 

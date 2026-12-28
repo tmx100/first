@@ -17,7 +17,9 @@ import type { ArtifactInfo, SceneData } from '../types'
 import { AssetLoader, type LoadTask } from './AssetLoader'
 import { AudioManager } from './AudioManager'
 import { buildStaticCollider, type StaticCollider } from './collisions'
+import { buildExplodePlan } from './ExplodePlan'
 import { FractureEffect } from './FractureEffect'
+import { OceanEnvironment } from './OceanEnvironment'
 import { PlayerController } from './PlayerController'
 import type { ArtifactRuntime, EngineCallbacks, MaterialBackup, PerfInfo, XrState } from './types'
 
@@ -67,6 +69,8 @@ function createRimGlowMaterial(thickness: number): THREE.ShaderMaterial {
 
 /** 手持文物时可移动的粗略空间范围（展厅室内） */
 const HOLD_BOUNDS = { minX: -10.5, maxX: 10.5, minZ: -13, maxZ: 11, minY: 0.3, maxY: 6.5 }
+/** 拾取射线最远距离（覆盖大型文物的 click_distance 上限 15 m 及少量余量；实际命中仍按各文物 click_distance 过滤） */
+const PICK_RAY_FAR = 24
 
 /** 墙面灯光开关：hall.glb 中以独立材质网格导出，按材质名定位按键与指示灯 */
 const SWITCH_BUTTON_MATERIAL = 'MAT_Hall_SwitchButton'
@@ -163,6 +167,8 @@ export class MuseumEngine {
   private envRT: THREE.WebGLRenderTarget | null = null
   private resizeObserver: ResizeObserver | null = null
   private hallRoot: THREE.Group | null = null
+  /** 海底展厅环境：透明穹顶、外部海水、鱼群与厅心潮池 */
+  private ocean: OceanEnvironment | null = null
   private readonly artifactsRoot = new THREE.Group()
   private readonly runtimes = new Map<number, ArtifactRuntime>()
   /** 预切碎片 GLB 模板缓存：url → 模板根节点（加载失败为 null） */
@@ -196,6 +202,8 @@ export class MuseumEngine {
   private disposed = false
   private flashLight: THREE.PointLight | null = null
   private ambientTime = 0
+  /** 海底环境动画累计时间（真实时间，低帧率下鱼群 / 水波速度保持一致） */
+  private oceanTime = 0
 
   // ---- 灯光模式（墙面开关：常规照明 ↔ 仅展陈射灯） ----
   private hallHemi: THREE.HemisphereLight | null = null
@@ -381,7 +389,8 @@ export class MuseumEngine {
 
     this.artifactsRoot.name = 'artifacts-root'
     this.scene.add(this.artifactsRoot)
-    // 穹顶星空已由 hall.glb 的星空贴图表现，不再叠加外部点状星空
+    // 海底展厅：穹顶外海水天球 / 水面焦散 / 光柱 / 鱼群 / 厅心潮池（穹顶玻璃化在展厅模型载入后完成）
+    this.ocean = new OceanEnvironment(this.scene, { lowTier: this.lowTier })
   }
 
   private setupLights(): void {
@@ -686,6 +695,11 @@ export class MuseumEngine {
         event.preventDefault()
         this.resetSelected()
         break
+      case 'KeyE':
+        if (event.repeat) return
+        event.preventDefault()
+        this.toggleExplodeSelected()
+        break
       case 'KeyM':
         if (event.repeat) return
         event.preventDefault()
@@ -764,12 +778,17 @@ export class MuseumEngine {
       }
     })
     this.setupLightSwitch(hallRoot)
+    // 海底展厅改造：穹顶换玻璃材质，潮池池沿 / 挡板加入 hallRoot（随后一并构建静态碰撞体）
+    this.ocean?.attachToHall(hallRoot)
     this.scene.add(hallRoot)
     this.hallRoot = hallRoot
 
     try {
-      // 开关按键凸出墙面，不纳入角色碰撞
-      this.collider = buildStaticCollider(hallRoot, (mesh) => !mesh.userData.isLightSwitch)
+      // 开关按键凸出墙面、玻璃穹顶高悬空中、不可见挡板以外的池体装饰，均不纳入角色碰撞
+      this.collider = buildStaticCollider(
+        hallRoot,
+        (mesh) => !mesh.userData.isLightSwitch && !mesh.userData.skipCollider && !mesh.userData.noCollider,
+      )
       this.player.attachCollider(this.collider)
       console.info(`[MuseumEngine] 碰撞体构建完成：${this.collider.triangleCount} 个三角形`)
     } catch (error) {
@@ -847,19 +866,7 @@ export class MuseumEngine {
       mesh.material = Array.isArray(mesh.material) ? cloned : cloned[0]
 
       // 边光罩：沿法线外扩一圈的背面壳 + 菲涅尔衰减，只在轮廓边缘透出微弱暖光
-      const geom = mesh.geometry
-      geom.computeBoundingSphere()
-      const radius = geom.boundingSphere?.radius ?? 0.25
-      const glowMat = createRimGlowMaterial(THREE.MathUtils.clamp(radius * 0.024, 0.0035, 0.016))
-      const glowMesh = new THREE.Mesh(geom, glowMat)
-      glowMesh.name = `${mesh.name || 'mesh'}__rimGlow`
-      glowMesh.castShadow = false
-      glowMesh.receiveShadow = false
-      glowMesh.frustumCulled = false
-      glowMesh.renderOrder = 8
-      glowMesh.raycast = () => {}
-      mesh.add(glowMesh)
-      glowMaterials.push(glowMat)
+      this.attachRimGlow(mesh, glowMaterials, 0)
     }
 
     const restBox = new THREE.Box3().setFromObject(root)
@@ -867,6 +874,7 @@ export class MuseumEngine {
     const runtime: ArtifactRuntime = {
       info,
       root,
+      model,
       meshes,
       materialBackup,
       glowMaterials,
@@ -879,6 +887,11 @@ export class MuseumEngine {
       fractured: false,
       held: false,
       moved: false,
+      exploded: false,
+      explodeT: 0,
+      explodeTarget: 0,
+      explodeParts: null,
+      explodeBuilt: false,
     }
     this.runtimes.set(info.id, runtime)
 
@@ -895,6 +908,75 @@ export class MuseumEngine {
     this.scene.add(spot)
     this.scene.add(spot.target)
     this.artifactSpots.set(info.id, spot)
+  }
+
+  /** 给网格挂一层沿法线外扩的边光壳（与网格共享几何体，随网格一起移动 / 旋转） */
+  private attachRimGlow(mesh: THREE.Mesh, glowMaterials: THREE.ShaderMaterial[], opacity: number): void {
+    const geom = mesh.geometry
+    geom.computeBoundingSphere()
+    const radius = geom.boundingSphere?.radius ?? 0.25
+    const glowMat = createRimGlowMaterial(THREE.MathUtils.clamp(radius * 0.024, 0.0035, 0.016))
+    glowMat.uniforms.uOpacity.value = opacity
+    const glowMesh = new THREE.Mesh(geom, glowMat)
+    glowMesh.name = `${mesh.name || 'mesh'}__rimGlow`
+    glowMesh.castShadow = false
+    glowMesh.receiveShadow = false
+    glowMesh.frustumCulled = false
+    glowMesh.renderOrder = 8
+    glowMesh.raycast = () => {}
+    glowMesh.userData.isRimGlow = true
+    mesh.add(glowMesh)
+    glowMaterials.push(glowMat)
+  }
+
+  /**
+   * 连通部件拆分回调：把整体网格（单一材质）拆成若干子网格并接入文物运行时。
+   * 子网格沿用同一克隆材质与同一 artifactId，各自挂边光壳、登记为可拾取；原网格及其边光壳退场。
+   */
+  private commitSplitMesh(rt: ArtifactRuntime, mesh: THREE.Mesh, pieces: THREE.BufferGeometry[]): THREE.Mesh[] | null {
+    const parent = mesh.parent
+    if (!parent || Array.isArray(mesh.material)) return null
+    const material = mesh.material
+    const created: THREE.Mesh[] = []
+    for (let i = 0; i < pieces.length; i++) {
+      const geometry = pieces[i]
+      geometry.computeBoundingBox()
+      geometry.computeBoundingSphere()
+      const piece = new THREE.Mesh(geometry, material)
+      piece.name = `${mesh.name || 'mesh'}#${i + 1}`
+      piece.position.copy(mesh.position)
+      piece.quaternion.copy(mesh.quaternion)
+      piece.scale.copy(mesh.scale)
+      piece.castShadow = mesh.castShadow
+      piece.receiveShadow = mesh.receiveShadow
+      piece.userData.artifactId = rt.info.id
+      parent.add(piece)
+      this.attachRimGlow(piece, rt.glowMaterials, rt.glowBaseOpacity)
+      created.push(piece)
+      rt.meshes.push(piece)
+    }
+    // 原网格退场：摘掉边光壳与材质登记，避免残留不可见拾取体与壳层
+    for (const child of [...mesh.children]) {
+      if (!(child.userData as { isRimGlow?: boolean }).isRimGlow) continue
+      const gmat = (child as THREE.Mesh).material as THREE.ShaderMaterial
+      mesh.remove(child)
+      const gi = rt.glowMaterials.indexOf(gmat)
+      if (gi >= 0) rt.glowMaterials.splice(gi, 1)
+      gmat.dispose()
+    }
+    const mi = rt.meshes.indexOf(mesh)
+    if (mi >= 0) rt.meshes.splice(mi, 1)
+    parent.remove(mesh)
+    mesh.geometry.dispose()
+    this.refreshPickables()
+    return created
+  }
+
+  /** 惰性构建分解方案；返回 null 表示该文物为单一整体、无法分解 */
+  private ensureExplodePlan(rt: ArtifactRuntime): void {
+    if (rt.explodeBuilt) return
+    rt.explodeBuilt = true
+    rt.explodeParts = buildExplodePlan(rt.model, (mesh, pieces) => this.commitSplitMesh(rt, mesh, pieces))
   }
 
   // ======================================================================
@@ -936,9 +1018,11 @@ export class MuseumEngine {
     if (this.activePickables.length === 0) return null
     const ndc = this.player.isLocked ? this._centerNdc : this.pointerNdc
     this.raycaster.setFromCamera(ndc, this.camera)
-    this.raycaster.far = 12
+    this.raycaster.far = PICK_RAY_FAR
     const hits = this.raycaster.intersectObjects(this.activePickables, false)
     for (const hit of hits) {
+      // 没入地面 / 潮池以下的部件不可见，也不应拦截点击
+      if (hit.point.y < 0.02) continue
       const id = hit.object.userData.artifactId as number | undefined
       if (id === undefined) continue
       const rt = this.runtimes.get(id)
@@ -970,6 +1054,8 @@ export class MuseumEngine {
     if (prev) {
       // 若正在手持旧文物，先放下
       if (this.heldId === prev.info.id) this.putDown(true)
+      // 结构分解视图跟随选中对象：切换 / 取消选中时自动复原
+      this.setExploded(prev, false)
       this.applyHighlight(prev, prev.info.id === this.hoveredId ? 'hover' : 'none')
       if (this.audio.currentNarrationId === prev.info.id) this.audio.stopNarration(true)
     }
@@ -989,6 +1075,93 @@ export class MuseumEngine {
   }
 
   // ======================================================================
+  // 结构分解（通用：E 键 / 信息面板与 HUD 的「分解」按钮）
+  // ======================================================================
+  /**
+   * 切换选中文物的结构分解状态（展开 ↔ 组合）。
+   * 分解方案首次点击时惰性构建：多部件 GLB 直接用节点 extras.explode；单网格文物按连通部件拆分；其余按材质分层。
+   */
+  toggleExplodeSelected(): boolean {
+    const rt = this.selectedId !== null ? this.runtimes.get(this.selectedId) : undefined
+    if (!rt) {
+      this.callbacks.onToast?.('请先选中一件要分解的文物', 'warn')
+      return false
+    }
+    if (rt.fractured) {
+      this.callbacks.onToast?.('文物已碎裂，请先点击“重置”恢复完整模型', 'warn')
+      return false
+    }
+    if (rt.info.interact.explodable === false) {
+      this.callbacks.onToast?.('这件文物未开放结构分解', 'warn')
+      return false
+    }
+    if (this.heldId === rt.info.id) {
+      this.callbacks.onToast?.('手持状态下无法分解，请先按下 F 放下文物', 'warn')
+      return false
+    }
+    this.ensureExplodePlan(rt)
+    if (!rt.explodeParts || rt.explodeParts.length === 0) {
+      this.callbacks.onToast?.(`「${rt.info.name}」为单一整体结构，未拆分出可分解部件`, 'info')
+      return false
+    }
+    if (this.dropAnim) this.finishDrop()
+    const next = !rt.exploded
+    rt.exploded = next
+    rt.explodeTarget = next ? 1 : 0
+    this.callbacks.onExplodeChange?.(rt.info.id, next)
+    this.callbacks.onToast?.(
+      next
+        ? `已展开「${rt.info.name}」结构分解（${rt.explodeParts.length} 个部件）：再次按 E 可组合复原`
+        : `已将「${rt.info.name}」组合复原`,
+      next ? 'success' : 'info',
+    )
+    return true
+  }
+
+  /** 当前选中文物是否处于分解态 */
+  isSelectedExploded(): boolean {
+    const rt = this.selectedId !== null ? this.runtimes.get(this.selectedId) : undefined
+    return Boolean(rt?.exploded)
+  }
+
+  /** 设置分解状态（内部复原 / 重置用；instant=true 时立即到位不播放过渡动画） */
+  private setExploded(rt: ArtifactRuntime, on: boolean, instant = false): void {
+    if (on && (!rt.explodeParts || rt.explodeParts.length === 0)) return
+    const changed = rt.exploded !== on
+    rt.exploded = on
+    rt.explodeTarget = on ? 1 : 0
+    if (instant) {
+      rt.explodeT = rt.explodeTarget
+      this.applyExplodePose(rt)
+    }
+    if (changed) this.callbacks.onExplodeChange?.(rt.info.id, on)
+  }
+
+  /** 按当前进度把各部件摆到「初始位置 + 偏移 × 缓动曲线(进度)」 */
+  private applyExplodePose(rt: ArtifactRuntime): void {
+    const parts = rt.explodeParts
+    if (!parts) return
+    const t = rt.explodeT
+    // easeInOutCubic：起步与收尾柔和，中段展开迅速
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+    for (const part of parts) {
+      part.obj.position.copy(part.base)
+      if (e > 0) part.obj.position.addScaledVector(part.offset, e)
+    }
+    rt.root.updateMatrixWorld(true)
+  }
+
+  /** 逐帧推进所有文物的分解 / 组合过渡动画 */
+  private updateExplode(dt: number): void {
+    for (const rt of this.runtimes.values()) {
+      if (!rt.explodeParts || rt.explodeT === rt.explodeTarget) continue
+      rt.explodeT += (rt.explodeTarget - rt.explodeT) * (1 - Math.exp(-6.5 * dt))
+      if (Math.abs(rt.explodeTarget - rt.explodeT) < 0.0015) rt.explodeT = rt.explodeTarget
+      this.applyExplodePose(rt)
+    }
+  }
+
+  // ======================================================================
   // 拾取 / 拖拽 / 放下
   // ======================================================================
   /** 拾取当前选中的文物（F 键按下或 HUD 按钮）。成功返回 true */
@@ -1003,11 +1176,13 @@ export class MuseumEngine {
       this.callbacks.onToast?.('文物已碎裂，请先点击“重置”恢复完整模型', 'warn')
       return false
     }
-    if (!rt.info.interact.pickable) {
-      this.callbacks.onToast?.('这件文物被固定在展台上，无法拾取', 'warn')
+    if (!rt.info.interact.pickable || rt.info.interact.movable === false) {
+      this.callbacks.onToast?.('这件文物固定在原位（展台 / 厅心潮池），无法拾取', 'warn')
       return false
     }
     if (this.dropAnim) this.finishDrop()
+    // 手持前先收回分解态，避免拖拽散开的部件
+    if (rt.exploded || rt.explodeT > 0) this.setExploded(rt, false, true)
 
     // 释放鼠标锁定，改为自由鼠标拖拽
     this.player.unlock()
@@ -1097,6 +1272,8 @@ export class MuseumEngine {
       return false
     }
     if (this.dropAnim) this.finishDrop()
+    // 碎裂前先收回分解态，碎片模板始终按完整组合外观切分
+    if (rt.exploded || rt.explodeT !== 0) this.setExploded(rt, false, true)
 
     const impact = new THREE.Vector3().setFromMatrixPosition(rt.root.matrixWorld)
     const templateUrl = rt.info.fragment_model_url
@@ -1130,7 +1307,7 @@ export class MuseumEngine {
       if (rt) targets.push(rt)
     } else {
       for (const rt of this.runtimes.values()) {
-        if (rt.fractured || rt.moved) targets.push(rt)
+        if (rt.fractured || rt.moved || rt.exploded || rt.explodeT !== 0) targets.push(rt)
       }
     }
     if (targets.length === 0) {
@@ -1139,6 +1316,8 @@ export class MuseumEngine {
     }
     for (const rt of targets) {
       const wasFractured = rt.fractured
+      // 结构分解一并复原（立即到位）
+      if (rt.exploded || rt.explodeT !== 0) this.setExploded(rt, false, true)
       rt.moved = false
       rt.root.position.copy(rt.initialPosition)
       rt.root.rotation.copy(rt.initialRotation)
@@ -1295,11 +1474,12 @@ export class MuseumEngine {
     this.tmpMatrix.identity().extractRotation(controller.matrixWorld)
     this.xrRaycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld)
     this.xrRaycaster.ray.direction.set(0, 0, -1).applyMatrix4(this.tmpMatrix).normalize()
-    this.xrRaycaster.far = 8
+    this.xrRaycaster.far = PICK_RAY_FAR
     const targets = this.activePickables
     if (targets.length > 0) {
       const hits = this.xrRaycaster.intersectObjects(targets, false)
       for (const hit of hits) {
+        if (hit.point.y < 0.02) continue
         const id = hit.object.userData.artifactId as number | undefined
         if (id === undefined) continue
         const rt = this.runtimes.get(id)
@@ -1325,12 +1505,17 @@ export class MuseumEngine {
     const dt = Math.min(rawDt, 0.05)
 
     this.player.update(dt, this.xrSession)
+    // 结构分解过渡按真实经过时间推进（低帧率下也能在约 1 秒内展开 / 收拢）
+    this.updateExplode(Math.min(rawDt, 0.25))
     this.updateInteraction(dt)
     this.fracture.update(dt)
     this.updateAdaptiveQuality(rawDt)
     // 灯光切换按真实经过时间推进（即使低帧率也能在约 1 秒内完成过渡）
     this.updateLighting(Math.min(rawDt, 0.25))
 
+    // 玻璃穹顶外：海水天光、水面焦散、光柱与鱼群巡游
+    this.oceanTime += Math.min(rawDt, 0.25)
+    this.ocean?.update(this.oceanTime)
     // 厅心恒照的缓慢呼吸：博物馆灯光平缓的生命感；展陈模式下压暗并减弱呼吸幅度
     if (this.flashLight) {
       this.ambientTime += dt
@@ -1469,6 +1654,8 @@ export class MuseumEngine {
     const session = this.renderer.xr.getSession()
     if (session) void session.end().catch(() => undefined)
 
+    this.ocean?.dispose()
+    this.ocean = null
     this.fracture.dispose()
     this.audio.dispose()
     this.player.dispose()
