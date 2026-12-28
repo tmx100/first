@@ -42,7 +42,6 @@ export interface ArtifactCollider {
 
 export interface ArtifactInteract {
   pickable: boolean
-  fracturable: boolean
   click_distance: number
 }
 
@@ -59,8 +58,6 @@ export interface ArtifactInfo {
   cover_url: string | null
   model_path: string
   model_url: string
-  fragment_model_path: string | null
-  fragment_model_url: string | null
   audio_id: number | null
   audio: AudioInfo | null
   transform: ArtifactTransform
@@ -82,7 +79,6 @@ export interface ArtifactPayload {
   description: string
   cover_image_path: string | null
   model_path: string
-  fragment_model_path: string | null
   audio_id: number | null
   transform: ArtifactTransform
   collider: ArtifactCollider | null

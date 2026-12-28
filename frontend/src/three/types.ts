@@ -27,7 +27,6 @@ export interface ArtifactRuntime {
   restBox: THREE.Box3
   /** 包围球半径（用于手持距离） */
   radius: number
-  fractured: boolean
   held: boolean
   /** 是否被移动过（重置时恢复初始位置） */
   moved: boolean
@@ -63,7 +62,6 @@ export interface EngineCallbacks {
   onHoverChange?: (artifactId: number | null) => void
   onSelectChange?: (artifact: ArtifactInfo | null) => void
   onHoldChange?: (artifactId: number | null) => void
-  onFractureChange?: (artifactId: number, fractured: boolean) => void
   onLockChange?: (locked: boolean) => void
   onGuideBlocked?: () => void
   onNarrationEnded?: () => void

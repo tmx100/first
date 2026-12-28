@@ -15,11 +15,11 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "港通天下 · 海洋文明叙事展厅 API"
+    app_name: str = "沉船遗珍 · 水下考古文物展厅 API"
     api_prefix: str = "/api/v1"
 
-    # 数据库：默认 MySQL；测试可用 SQLite
-    database_url: str = "mysql+pymysql://root:123456@127.0.0.1:3306/scifi_museum?charset=utf8mb4"
+    # 数据库：默认 SQLite（零安装）；如需 MySQL 可在 backend/.env 覆盖
+    database_url: str = "sqlite:///D:/yyz1/first/backend/scifi_museum.db"
 
     # 鉴权
     jwt_secret_key: str = "dev-secret-change-me"

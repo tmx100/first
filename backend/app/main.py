@@ -39,7 +39,7 @@ async def lifespan(_: FastAPI):
     except Exception as exc:  # 给出可操作的错误提示，方便排查数据库配置
         logger.exception("数据库初始化失败")
         raise RuntimeError(
-            "数据库初始化失败：请确认 MySQL 已启动、数据库已创建，且 backend/.env 中 DATABASE_URL 正确。"
+            "数据库初始化失败：请确认 backend/.env 中 DATABASE_URL 正确（若使用 MySQL 请确认服务已启动且账号密码正确）。"
         ) from exc
     yield
 
@@ -47,7 +47,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="线上科幻文物展览馆后端：JWT 鉴权、文物 CRUD、语音管理、上传与展厅场景组装。",
+    description="水下考古文物线上展厅后端：JWT 鉴权、文物 CRUD、语音管理、上传与展厅场景组装。",
     lifespan=lifespan,
 )
 
@@ -145,6 +145,6 @@ else:
     async def root_info():
         return {
             "code": 0,
-            "message": "港通天下 API 正在运行",
+            "message": "沉船遗珍 API 正在运行",
             "data": {"docs": "/docs", "api_prefix": api},
         }

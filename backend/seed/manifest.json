@@ -1,6 +1,6 @@
 {
   "hall": {
-    "name": "港通天下 · 海洋文明叙事展厅",
+    "name": "沉船遗珍 · 水下考古文物展",
     "model_url": "/static/models/hall.glb",
     "spawn": [
       0.0,
@@ -11,48 +11,161 @@
   "audios": [
     {
       "key": "guide",
-      "name": "港通天下 · 展厅引导语音",
+      "name": "沉船遗珍 · 展厅引导语音",
       "audio_type": "hall_guide",
       "file_path": "/static/audio/hall_guide.mp3",
-      "duration_sec": 61.51,
-      "file_size_bytes": 369072,
+      "duration_sec": 43.39,
+      "file_size_bytes": 260352,
       "status": 1
     },
     {
-      "key": "audio_CN01",
-      "name": "战国·羽人划船纹青铜缶·讲解语音",
+      "key": "audio_W01",
+      "name": "青花瓷豆（蓝地白花莲瓣纹）·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/CN01_feather_boat_fou.mp3",
-      "duration_sec": 28.7,
-      "file_size_bytes": 172224,
+      "file_path": "/static/audio/W01_dou_qinghua.mp3",
+      "duration_sec": 23.93,
+      "file_size_bytes": 143568,
       "status": 1
     },
     {
-      "key": "audio_SS02",
-      "name": "南宋·金叶子·讲解语音",
+      "key": "audio_W02",
+      "name": "青花瓷碗（缠枝花卉纹）·讲解语音",
       "audio_type": "artifact",
-      "file_path": "/static/audio/SS02_gold_leaf.mp3",
-      "duration_sec": 31.2,
-      "file_size_bytes": 187200,
+      "file_path": "/static/audio/W02_wan_qinghua.mp3",
+      "duration_sec": 23.57,
+      "file_size_bytes": 141408,
+      "status": 1
+    },
+    {
+      "key": "audio_W03",
+      "name": "五彩盖罐（海生物凝结）·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W03_guan_wucai.mp3",
+      "duration_sec": 23.64,
+      "file_size_bytes": 141840,
+      "status": 1
+    },
+    {
+      "key": "audio_W04",
+      "name": "源合盛记叶腊石印章·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W04_yin_yuanheshengji.mp3",
+      "duration_sec": 25.42,
+      "file_size_bytes": 152496,
+      "status": 1
+    },
+    {
+      "key": "audio_W05",
+      "name": "清代铜钱组（乾隆·嘉庆·道光）·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W05_coins_qing.mp3",
+      "duration_sec": 25.78,
+      "file_size_bytes": 154656,
+      "status": 1
+    },
+    {
+      "key": "audio_W06",
+      "name": "孟臣款紫砂壶·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W06_hu_mengchen_zisha.mp3",
+      "duration_sec": 23.09,
+      "file_size_bytes": 138528,
+      "status": 1
+    },
+    {
+      "key": "audio_W07",
+      "name": "褐釉执壶（海生物附着）·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W07_hu_brown_glaze.mp3",
+      "duration_sec": 28.06,
+      "file_size_bytes": 168336,
+      "status": 1
+    },
+    {
+      "key": "audio_W08",
+      "name": "海底结核（罗兹维克号）·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W08_rooswijk_concretion.mp3",
+      "duration_sec": 28.85,
+      "file_size_bytes": 173088,
+      "status": 1
+    },
+    {
+      "key": "audio_W09",
+      "name": "贝勒明陶壶（罗兹维克号）·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W09_rooswijk_bellermine_jug.mp3",
+      "duration_sec": 31.8,
+      "file_size_bytes": 190800,
+      "status": 1
+    },
+    {
+      "key": "audio_W11",
+      "name": "木质滑轮组（罗兹维克号）·讲解语音",
+      "audio_type": "artifact",
+      "file_path": "/static/audio/W11_rooswijk_pulley_block.mp3",
+      "duration_sec": 27.14,
+      "file_size_bytes": 162864,
       "status": 1
     }
   ],
   "artifacts": [
     {
-      "code": "CN01_FEATHER_BOAT_FOU",
-      "name": "战国·羽人划船纹青铜缶",
-      "category": "青铜礼器",
-      "era": "战国",
-      "summary": "战国青铜盛酒礼器，鼓腹带盖、圈足外撇，腹部环饰四组羽人划船纹与鱼纹。",
-      "description": "青铜缶是战国时期流行的盛酒礼器，也常作宴飨时的击节乐器。此缶通高 37.8 厘米，口径 23.6 厘米，腹径 50.5 厘米，底径 25.5 厘米。器身圆盖居中，盖上立环钮；鼓腹饱满，两侧对称铸有铺首衔环耳，圈足外撇，线条自上而下收放有致。\n\n腹部最醒目的是环体一周的四组羽人划船纹：舟船狭长，首尾翘起，头戴羽饰的划手列坐其间，姿态整齐；舟间以鱼纹相隔，上下界以数道弦纹。这类纹饰在战国青铜器上多见于南方水泽地区，被认为与祭祀竞渡、水上劳作等场景相关。\n\n本件文物以 Blender 参数化建模：器身、器盖、盖钮与铺首衔环为实体几何，纹饰则通过底色贴图与法线贴图呈现，以便在 Web 端保持轻量。",
-      "cover_image_path": "/static/images/covers/CN01_feather_boat_fou.webp",
-      "model_path": "/static/models/CN01_feather_boat_fou.glb",
-      "fragment_model_path": null,
-      "audio_key": "audio_CN01",
+      "code": "W01_QINGHUA_DOU",
+      "name": "青花瓷豆（蓝地白花莲瓣纹）",
+      "category": "青花瓷器",
+      "era": "清代 · 乾隆至道光年间",
+      "summary": "喇叭形圈足、束腰柄与花口豆盘构成的青花瓷豆，外壁莲瓣开光、内壁蓝地白花折枝莲纹。",
+      "description": "青花瓷豆出土于象山渔山列岛「小白礁Ⅰ号」清代沉船，原为成组出水，本模型取其中单件代表器。器物通高约 107.5 毫米、口径约 180 毫米，由喇叭形圈足小碟座、束腰柄与半球形豆盘组成，口沿作 16 瓣花口，内外壁分件。\n\n外壁分带装饰：口沿青蓝带与双蓝线、16 开光莲瓣带（每瓣内绘对称宝杵花）、柄部 8 组朝下如意云头、斜方格锦纹带与足部弦纹；内壁为蓝地白花折枝莲纹圆盘，中心团花为按同类器保守补全。\n\n这类造型精巧的瓷豆多见于清代民窑外销瓷，是沉船船货的重要组成部分。本模型依据宁波中国港口博物馆公开照片程序化重建，纹饰与遮挡部位为保守补全，属研究级示意模型，非三维扫描数据。",
+      "cover_image_path": "/static/images/covers/W01_dou_qinghua.webp",
+      "model_path": "/static/models/W01_dou_qinghua.glb",
+      "audio_key": "audio_W01",
+      "transform": {
+        "position": [
+          5.4661,
+          0.91,
+          6.8965
+        ],
+        "rotation": [
+          0.0,
+          -141.6,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.85,
+          0.495,
+          0.85
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 1
+    },
+    {
+      "code": "W02_QINGHUA_BOWL",
+      "name": "青花瓷碗（缠枝花卉纹）",
+      "category": "青花瓷器",
+      "era": "清代 · 乾隆至道光年间",
+      "summary": "小白礁Ⅰ号沉船出水的民窑青花碗，外壁缠枝花卉环绕，碗心为双圈八瓣团花。",
+      "description": "青花瓷碗出土于象山渔山列岛「小白礁Ⅰ号」清代沉船，原为成组叠放出水，本模型取其中单件代表器。器物弧腹、圈足，通高约 65.5 毫米、口径约 146.8 毫米、足径约 65 毫米。\n\n外壁口沿饰双弦纹，通体绘缠枝花卉：四朵主花沿波状主藤舒展，配以叶片、副花与卷须花蕾；内壁中心为双圈八瓣团花，四周饰折枝小花与窄青边。青花发色沉稳，是清代民窑外销瓷的典型样式。\n\n成组瓷碗既是船上货物，也是船员日常用具，出水后仍保留清晰的青蓝色纹饰。本模型依据公开照片程序化重建，纹饰与不可见部位为保守补全，属研究级示意模型，非三维扫描数据。",
+      "cover_image_path": "/static/images/covers/W02_wan_qinghua.webp",
+      "model_path": "/static/models/W02_wan_qinghua.glb",
+      "audio_key": "audio_W02",
       "transform": {
         "position": [
           7.7986,
-          1.099,
+          0.91,
           4.077
         ],
         "rotation": [
@@ -64,9 +177,9 @@
       },
       "collider": {
         "size": [
-          0.462,
-          0.348,
-          0.444
+          0.85,
+          0.361,
+          0.85
         ],
         "offset": [
           0.0,
@@ -76,27 +189,193 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
         "click_distance": 6.0
       },
       "status": 1,
-      "sort_order": 1
+      "sort_order": 2
     },
     {
-      "code": "SS02_GOLD_LEAF",
-      "name": "南宋·金叶子",
-      "category": "金银货币",
-      "era": "南宋",
-      "summary": "南宋黄金货币，薄金片折叠成长条、五片错落叠放，表面满布褶皱并钤「陈二郎十分金」戳记。",
-      "description": "金叶子是南宋时期通行的一种黄金货币。它由极薄的金片折叠成长条，多片错落叠放；单片长 10.40 厘米、宽 2.52 厘米，折叠多层后厚约 0.09 厘米。\n\n金片正面满布锤揲与揉折留下的细密褶皱，顶角折向背面形成折角，左侧留有一道折边缝；片上钤盖竖排戳记「陈二郎十分金」，标明金银铺号与成色。金叶子便于随身携带与分割支付，多用于大宗贸易和远途结算，是南宋海外贸易繁荣的实物见证。\n\n本件文物以 Blender 参数化建模：五片薄壳网格承担错落叠放与折角，褶皱、戳记与折边缝由 2048×2048 五列贴图图集（底色 / 法线 / 粗糙金属度）呈现，以便在 Web 端保持轻量。",
-      "cover_image_path": "/static/images/covers/SS02_gold_leaf.webp",
-      "model_path": "/static/models/SS02_gold_leaf.glb",
-      "fragment_model_path": null,
-      "audio_key": "audio_SS02",
+      "code": "W03_WUCAI_JAR",
+      "name": "五彩盖罐（海生物凝结）",
+      "category": "陶瓷壶罐与海生物凝结",
+      "era": "清代 · 乾隆时期",
+      "summary": "将军罐式五彩瓷器，出水时罐身覆满钙质结壳与藤壶，是沉船水下埋藏环境的直接见证。",
+      "description": "五彩盖罐为乾隆式将军罐，通高 300 毫米、腹径 252 毫米，由圈足鼓腹罐身与折沿宝珠钮盖组成，盖与罐分件。白釉偏灰，腹部原绘六组五彩花卉、肩部饰红点绿璎珞带、下腹有红彩宽带。\n\n出水时器物被厚重的海生物凝结物包裹：腹部形成厚约 10 毫米的连续钙质结壳，混杂贝壳、藤壶壳板、龙介虫管与藻膜，另附着约 170 只压扁藤壶，盖面亦有局部结壳。五彩纹饰在结壳下若隐若现，正是「小白礁Ⅰ号」百余年海底埋藏环境的直观记录。\n\n本模型依据公开出水照片程序化重建，结壳厚度、藤壶分布及被遮盖纹饰的延续为参数化近似，属研究级示意模型，非三维扫描数据。",
+      "cover_image_path": "/static/images/covers/W03_guan_wucai.webp",
+      "model_path": "/static/models/W03_guan_wucai.glb",
+      "audio_key": "audio_W03",
+      "transform": {
+        "position": [
+          8.7764,
+          0.91,
+          -0.6445
+        ],
+        "rotation": [
+          0.0,
+          -85.8,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.751,
+          0.85,
+          0.751
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 3
+    },
+    {
+      "code": "W04_YUANHESHENGJI_SEAL",
+      "name": "源合盛记叶腊石印章",
+      "category": "商号与货币（断代实证）",
+      "era": "清代 · 道光年间",
+      "summary": "阴刻「源合盛记」四字商号私印，是考证沉船年代与货主身份的重要物证。",
+      "description": "叶腊石印章印面 28 × 28 毫米，实际通高推定约 42 毫米（展厅中按比例放大展示）。印面为 2 × 2 四字阴刻楷书，按左列自上而下「源」「合」、右列自上而下「盛」「记」读作「源合盛记」，字口外起双线边框，四周带红褐色磨耗高光。\n\n「源合盛记」是一方清代商号私印。它与成组青花瓷、褐釉器及铜钱同出于「小白礁Ⅰ号」沉船，为判断这艘船的年代、货主身份与海上贸易性质提供了关键线索，也是水下考古中最具史料价值的一类出水文物。\n\n本模型依据公开印面照片重建，印体高度、书体字形与残损磨耗为示意性推定，并非拓本复原，属研究级示意模型。",
+      "cover_image_path": "/static/images/covers/W04_yin_yuanheshengji.webp",
+      "model_path": "/static/models/W04_yin_yuanheshengji.glb",
+      "audio_key": "audio_W04",
+      "transform": {
+        "position": [
+          1.8296,
+          0.91,
+          -8.6077
+        ],
+        "rotation": [
+          0.0,
+          -12.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.572,
+          0.85,
+          0.572
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 4
+    },
+    {
+      "code": "W05_QING_COINS",
+      "name": "清代铜钱组（乾隆 · 嘉庆 · 道光）",
+      "category": "商号与货币（断代实证）",
+      "era": "清代 · 乾隆至道光年间",
+      "summary": "30 枚成组出水的清代年号钱，是推断「小白礁Ⅰ号」沉没年代的重要断代依据。",
+      "description": "模型按出水原状 5 行 × 6 列整体重建 30 枚清代方孔铜钱，组外包约 194 × 160 毫米；单枚直径 23.4–25.4 毫米、厚约 1.1 毫米，外圆郭、方穿，各枚随机偏转。三套材质分别模拟乾隆通宝（灰银锈）、嘉庆通宝（青灰锈）与道光通宝（土黄锈），各 10 枚混排。\n\n成组铜钱是沉船断代的关键证据：道光年间铸钱与「源合盛记」印章共出，说明「小白礁Ⅰ号」沉没于道光年间或之后，为整船年代下限提供了实物标尺。\n\n需要说明：出水原图中钱文已全部锈蚀不可辨，年号系据沉船年代背景保守设定，背面满文钱局名为抽象占位笔画，属研究级示意模型，不作实录释读。",
+      "cover_image_path": "/static/images/covers/W05_coins_qing.webp",
+      "model_path": "/static/models/W05_coins_qing.glb",
+      "audio_key": "audio_W05",
+      "transform": {
+        "position": [
+          -1.8296,
+          0.91,
+          -8.6077
+        ],
+        "rotation": [
+          0.0,
+          12.0,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.85,
+          0.702,
+          0.012
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 5
+    },
+    {
+      "code": "W06_MENGCHEN_ZISHA",
+      "name": "孟臣款紫砂壶",
+      "category": "陶瓷壶罐与海生物凝结",
+      "era": "清代 · 道光年间（推定）",
+      "summary": "扁圆鼓腹的水平壶式紫砂壶，敞口无盖，红褐泥色带深色火疵与水渍斑块。",
+      "description": "孟臣款紫砂壶出自「小白礁Ⅰ号」清代沉船，为扁圆鼓腹的「水平壶」式。壶身最大腹径 105 毫米、通高 55.6 毫米、圈足外径 76 毫米，含 C 形圆截面耳把与短弯锥形直流总宽约 150 毫米；厚唇盘口，口沿外径 69 毫米。\n\n照片所见为敞口无盖，模型按盖缺失处理，并单独建出深色低反内腔；壶流未打通至内腔，属简化。器表为红褐紫砂泥色，带深浅色斑与细砂粒感，腹部深色「火疵/水渍」斑块清晰可见。\n\n「孟臣」款常见于明清紫砂壶，款识位置（把下或盖内）在照片中不可见，未建模；把、流根部交接细节为按轮廓的补全。本模型属研究级示意模型，非三维扫描数据。",
+      "cover_image_path": "/static/images/covers/W06_hu_mengchen_zisha.webp",
+      "model_path": "/static/models/W06_hu_mengchen_zisha.glb",
+      "audio_key": "audio_W06",
+      "transform": {
+        "position": [
+          7.4465,
+          0.91,
+          -4.6893
+        ],
+        "rotation": [
+          0.0,
+          -57.8,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.85,
+          0.341,
+          0.593
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 6
+    },
+    {
+      "code": "W07_BROWN_GLAZE_EWER",
+      "name": "褐釉执壶（海生物附着）",
+      "category": "陶瓷壶罐与海生物凝结",
+      "era": "清代 · 道光年间（推定）",
+      "summary": "卵形腹、粗短弯流、无柄，器身覆白色龙介虫管与藤壶结壳，记录海水百年侵蚀痕迹。",
+      "description": "褐釉执壶假定通高 300 毫米、最大腹径 222 毫米，由厚卷唇盘口、短颈、丰满卵形腹与右肩粗短弯流构成，未见把手（可能原无柄或残失，未作补配）。器表施深褐近黑釉，带油脂光泽，下腹及底部偏黄褐，可见横向拉坯与釉痕。\n\n壶身最引人注目的是大片白色钙质附着物：颈下周圈带状分布，右肩经腹侧向右下延伸，由龙介虫管群、藤壶壳板与深色孔洞组成，最厚处约 13 毫米，另有三处锰铁质圆瘤结核。它与五彩盖罐共同呈现了出水瓷器与海洋生物共生的真实状态。\n\n本模型依据公开照片量取轮廓程序化重建，通高无实测比例、附着物位置与厚度为参数化近似，属研究级示意模型，非三维扫描数据。",
+      "cover_image_path": "/static/images/covers/W07_hu_brown_glaze.webp",
+      "model_path": "/static/models/W07_hu_brown_glaze.glb",
+      "audio_key": "audio_W07",
       "transform": {
         "position": [
           8.3598,
-          0.9662,
+          0.91,
           -2.7485
         ],
         "rotation": [
@@ -108,9 +387,9 @@
       },
       "collider": {
         "size": [
-          0.075,
-          0.103,
-          0.024
+          0.686,
+          0.85,
+          0.641
         ],
         "offset": [
           0.0,
@@ -120,11 +399,136 @@
       },
       "interact": {
         "pickable": true,
-        "fracturable": true,
         "click_distance": 6.0
       },
       "status": 1,
-      "sort_order": 2
+      "sort_order": 7
+    },
+    {
+      "code": "W08_ROOSWIJK_CONCRETION",
+      "name": "海底结核（罗兹维克号）",
+      "category": "海底结核（整体打捞）",
+      "era": "1740 年 · 荷兰东印度公司沉船",
+      "summary": "罗兹维克号 F00001 大型海底结核，将铁炮、炮弹与木托板胶结成一体，整体打捞后分阶段清理。",
+      "description": "本件为荷兰东印度公司（VOC）商船「罗兹维克号」（Rooswijk）2017 年考古发掘出水的 F00001 号大型结核，地点位于英格兰古德温沙洲。罗兹维克号于 1740 年 1 月沉没，由荷兰文化遗产局、Historic England 与 MSDS Marine 联合开展水下发掘与后续保护研究。\n\n照片与模型可见圆形炮弹、金属构件与运输木托板被厚厚的铁锈与钙质凝结物包裹为一体，前方带有考古比例尺。这类结核往往封存了沉船遗址的原生堆积关系，整体提取后在专门修复设施中逐层清理、扫描与建档，是水下考古「原位信息」保存的典型范例。\n\n本模型为 Zenodo 公开的 Rooswijk1740 项目三维扫描简化版（CC BY 4.0，记录 21488366），展厅中统一归一化至 0.85 米展台尺度。",
+      "cover_image_path": "/static/images/covers/W08_rooswijk_concretion.webp",
+      "model_path": "/static/models/W08_rooswijk_concretion.glb",
+      "audio_key": "audio_W08",
+      "transform": {
+        "position": [
+          -7.9625,
+          0.91,
+          -3.7469
+        ],
+        "rotation": [
+          0.0,
+          -295.2,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.85,
+          0.228,
+          0.729
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 8
+    },
+    {
+      "code": "W09_BELLERMINE_JUG",
+      "name": "贝勒明陶壶（罗兹维克号）",
+      "category": "陶瓷壶罐与海生物凝结",
+      "era": "17—18 世纪 · 德国产 / 罗兹维克号沉船",
+      "summary": "罗兹维克号 A00139 贝勒明陶壶残身，颈部与把手缺失，是东印度公司船员生活用器的实物。",
+      "description": "贝勒明壶（Bellermine / Bartmann jug）是 16—18 世纪德国莱茵地区大量烧造的盐釉炻器，以壶颈模印的「贝勒明人面」圆形浮雕闻名，曾广泛销往英国与海外殖民地，常见于远洋商船。\n\n本件编号 RK17 A00139，为 2017 年罗兹维克号沉船考古发掘出水，仅存壶身：鼓腹、短颈、口沿残缺，肩部小系与把手已失，浅棕盐釉表面保留海水侵蚀与附着痕迹。它与中国青花瓷、铜钱等同船共存，直观呈现 18 世纪全球海上贸易中欧洲器物与亚洲货物的流动。\n\n本模型为 Zenodo 公开的 Rooswijk1740 项目三维扫描简化版（CC BY 4.0，记录 21490660），展厅中统一归一化至 0.85 米展台尺度。",
+      "cover_image_path": "/static/images/covers/W09_rooswijk_bellermine_jug.webp",
+      "model_path": "/static/models/W09_rooswijk_bellermine_jug.glb",
+      "audio_key": "audio_W09",
+      "transform": {
+        "position": [
+          6.0909,
+          0.91,
+          -6.3515
+        ],
+        "rotation": [
+          0.0,
+          -43.8,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.691,
+          0.85,
+          0.692
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 9
+    },
+    {
+      "code": "W11_ROOSWIJK_PULLEY_BLOCK",
+      "name": "木质滑轮组（罗兹维克号）",
+      "category": "木质船具（出水保护）",
+      "era": "1740 年 · 荷兰东印度公司沉船",
+      "summary": "罗兹维克号 00024 双轮木质滑车，用于升降帆桁与牵引缆绳，长期浸水后呈深褐色。",
+      "description": "本件编号 RK17 00024，为 2017 年从罗兹维克号沉船出水的木质滑轮（pulley block）。滑车以坚硬木材开槽成壳，内装滑轮，外侧带铜钉或木栓固定，是 18 世纪远洋帆船索具系统中承担帆桁升降、缆绳牵引的核心构件。\n\n出水时木材因在海水与沉积物中埋藏近三百年而饱水、颜色深褐、表面略收缩，轮槽内仍可见磨耗痕迹。对这类船具的研究，可帮助复原沉船甲板布置、索具走线与实际航行作业方式。\n\n本模型为 Zenodo 公开的 Rooswijk1740 项目三维扫描简化版（CC BY 4.0，记录 21528236），展厅中统一归一化至 0.85 米展台尺度。",
+      "cover_image_path": "/static/images/covers/W11_rooswijk_pulley_block.webp",
+      "model_path": "/static/models/W11_rooswijk_pulley_block.glb",
+      "audio_key": "audio_W11",
+      "transform": {
+        "position": [
+          -6.7805,
+          0.91,
+          5.6093
+        ],
+        "rotation": [
+          0.0,
+          -230.4,
+          0.0
+        ],
+        "scale": 1.0
+      },
+      "collider": {
+        "size": [
+          0.85,
+          0.601,
+          0.795
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interact": {
+        "pickable": true,
+        "click_distance": 6.0
+      },
+      "status": 1,
+      "sort_order": 10
     }
   ]
 }

@@ -14,7 +14,7 @@ from ..models import Artifact, Audio, AudioType, User
 from ..responses import ok
 from ..schemas import ArtifactStatusUpdate, ArtifactWrite
 from ..serializers import artifact_out
-from ..services.files import validate_cover_path, validate_fragment_model_path, validate_model_path
+from ..services.files import validate_cover_path, validate_model_path
 
 router = APIRouter(prefix="/admin/artifacts", tags=["管理后台 · 文物"])
 
@@ -52,7 +52,6 @@ def _validate_payload(db: Session, payload: ArtifactWrite, *, current_id: int | 
 
     # 2. 静态资源路径白名单 + 文件存在性
     validate_model_path(payload.model_path)
-    validate_fragment_model_path(payload.fragment_model_path)
     validate_cover_path(payload.cover_image_path)
 
     # 3. 语音引用合法性
@@ -68,7 +67,6 @@ def _apply_payload(artifact: Artifact, payload: ArtifactWrite) -> None:
     artifact.description = payload.description
     artifact.cover_image_path = payload.cover_image_path
     artifact.model_path = payload.model_path
-    artifact.fragment_model_path = payload.fragment_model_path
     artifact.audio_id = payload.audio_id
 
     artifact.position_x = payload.transform.position[0]

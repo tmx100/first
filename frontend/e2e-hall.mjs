@@ -2,7 +2,7 @@
  * 3D 展厅交互端到端脚本（开发期自检用）：
  *   node e2e-hall.mjs
  * 验证：引导语音提示 → 进入漫游（指针锁定）→ WASD 行走 → 选中文物（信息面板 + 讲解）
- *       → 按住 F 拾取并拖动 → 松开 F 放下 → B 破坏 → R 重置
+ *       → 按住 F 拾取并拖动 → 松开 F 放下
  * 依赖 playwright-core（--no-save）+ 本机 Chrome；仅在 DEV 下通过 window.__museumEngine 驱动。
  */
 import { chromium } from 'playwright-core'
@@ -102,21 +102,9 @@ try {
   await page.waitForTimeout(1600)
   await shot('17_dropped.png')
 
-  // 6. 破坏（B）
-  await page.keyboard.press('b')
-  await page.waitForTimeout(220)
-  await shot('18_fracture_early.png')
-  await page.waitForTimeout(1800)
-  await shot('19_fracture_settled.png')
-
-  // 7. 重置（R）
-  await page.keyboard.press('r')
-  await page.waitForTimeout(1300)
-  await shot('20_reset.png')
-
   const state = await page.evaluate(() => {
     const e = window.__museumEngine
-    return e ? { selectedId: e.selectedId, heldId: e.heldId, fractured: [...e.runtimes.values()].filter((r) => r.fractured).length } : null
+    return e ? { selectedId: e.selectedId, heldId: e.heldId } : null
   })
   logs.push(`[test] final engine state: ${JSON.stringify(state)}`)
   console.log('--- test log ---')

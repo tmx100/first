@@ -30,6 +30,9 @@ IS_WIN = os.name == "nt"
 BACKEND_PORT = 8000
 FRONTEND_PORT = 5173
 HEALTH_URL = f"http://127.0.0.1:{BACKEND_PORT}/api/v1/health"
+PREFERRED_PY = Path("D:/anconda/python.exe")
+PIP_INDEX = "https://pypi.tuna.tsinghua.edu.cn/simple"
+NPM_REGISTRY = "https://registry.npmmirror.com"
 
 
 def say(text: str = "") -> None:
@@ -110,6 +113,16 @@ def ensure_env_file() -> None:
 
 def ensure_venv_and_deps(reinstall: bool = False) -> Path:
     step("检查后端 Python 虚拟环境与依赖")
+    # 优先复用本机已装好依赖的 Python，避免首次启动时创建虚拟环境并走默认 PyPI 下载
+    if PREFERRED_PY.is_file() and not reinstall:
+        probe = subprocess.run(
+            [str(PREFERRED_PY), "-c", "import fastapi, uvicorn, sqlalchemy, pymysql, jwt, bcrypt, PIL, mutagen"],
+            cwd=str(BACKEND),
+            capture_output=True,
+        )
+        if probe.returncode == 0:
+            say(f"    依赖就绪，复用现有环境：{PREFERRED_PY}")
+            return PREFERRED_PY
     py = venv_python()
     if reinstall and py.exists():
         py.unlink()  # 仅删除入口以触发重建判断，不递归删除目录
@@ -119,7 +132,7 @@ def ensure_venv_and_deps(reinstall: bool = False) -> Path:
             shutil.rmtree(BACKEND / ".venv", ignore_errors=True)
         say("    未发现 backend/.venv，正在创建虚拟环境并安装依赖（首次约 1~3 分钟）…")
         run([sys.executable, "-m", "venv", str(BACKEND / ".venv")], ROOT, "创建 Python 虚拟环境")
-        run([str(py), "-m", "pip", "install", "-r", str(BACKEND / "requirements.txt")], BACKEND, "安装后端依赖")
+        run([str(py), "-m", "pip", "install", "-i", PIP_INDEX, "-r", str(BACKEND / "requirements.txt")], BACKEND, "安装后端依赖")
 
     # 依赖自检：缺少任一核心包则补装
     probe = subprocess.run(
@@ -129,7 +142,7 @@ def ensure_venv_and_deps(reinstall: bool = False) -> Path:
     )
     if probe.returncode != 0 or reinstall:
         say("    缺少后端依赖，正在安装 requirements.txt …")
-        run([str(py), "-m", "pip", "install", "-r", str(BACKEND / "requirements.txt")], BACKEND, "安装后端依赖")
+        run([str(py), "-m", "pip", "install", "-i", PIP_INDEX, "-r", str(BACKEND / "requirements.txt")], BACKEND, "安装后端依赖")
     else:
         say("    虚拟环境与后端依赖就绪。")
     return py
@@ -184,7 +197,7 @@ def ensure_frontend_deps(reinstall: bool = False) -> None:
     vite_bin = node_modules / ".bin" / ("vite.cmd" if IS_WIN else "vite")
     if reinstall or not vite_bin.exists():
         say("    正在安装前端依赖（npm install，首次约 1~2 分钟）…")
-        run(npm_cmd("install"), FRONTEND, "安装前端依赖")
+        run(npm_cmd("install", f"--registry={NPM_REGISTRY}"), FRONTEND, "安装前端依赖")
     else:
         say("    node_modules 已存在，跳过 npm install。")
 
@@ -222,14 +235,14 @@ def main() -> int:
         except (AttributeError, ValueError):
             pass
 
-    parser = argparse.ArgumentParser(description="一键启动「星骸馆 · 线上科幻文物展览馆」")
+    parser = argparse.ArgumentParser(description="一键启动「沉船遗珍 · 水下考古文物展」")
     parser.add_argument("--prod", action="store_true", help="生产模式：构建前端并由后端 8000 单端口托管")
     parser.add_argument("--no-open", action="store_true", help="启动完成后不自动打开浏览器")
     parser.add_argument("--reinstall", action="store_true", help="强制重装后端 pip 与前端 npm 依赖")
     args = parser.parse_args()
 
     say("============================================================")
-    say("  星骸馆 · 线上科幻文物展览馆 一键启动")
+    say("  沉船遗珍 · 水下考古文物展 一键启动")
     say(f"  项目目录：{ROOT}")
     say(f"  启动模式：{'生产（8000 单端口）' if args.prod else '开发（后端 8000 + 前端 5173）'}")
     say("============================================================")

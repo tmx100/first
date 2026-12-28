@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
-rem 星骸馆 · 线上科幻文物展览馆 一键启动（Windows 双击运行）
+rem 沉船遗珍 · 水下考古文物展 一键启动（Windows 双击运行）
 rem 可传参：start.bat --prod / --no-open / --reinstall
 
 set "PYTHONUTF8=1"

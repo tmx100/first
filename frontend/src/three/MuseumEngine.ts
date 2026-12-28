@@ -1,14 +1,13 @@
 /**
  * MuseumEngine —— 3D 展厅总控（纯 Three.js，不依赖 Vue）。
  *
- * 职责：组装场景、灯光、WebXR、玩家、拾取/拖拽/碎裂/重置、语音，并把状态通过回调抛给界面层。
+ * 职责：组装场景、灯光、WebXR、玩家、拾取/拖拽、语音，并把状态通过回调抛给界面层。
  * Vue 页面只需要：new MuseumEngine(...) → load(sceneData) → enter()，并在卸载时 dispose()。
  *
  * 交互约定：
  *   - 未锁定鼠标：鼠标自由移动，悬停高亮文物，左键点击选中并播放讲解；点击空白处取消选中/锁定鼠标。
  *   - 锁定鼠标（PointerLock）：准星居中，鼠标控制视角，WASD/方向键移动，Shift 加速，左键选中准星指向的文物，Esc 释放鼠标。
  *   - 按下 F：拾取选中的文物（自动释放鼠标锁定以便拖拽）；按住 F 期间移动鼠标拖动文物，滚轮调节远近；松开 F 放下。
- *   - B / 破坏按钮：碎裂选中的文物；R / 重置按钮：恢复完整模型与初始位置。
  *   - WebXR：支持 immersive-vr 时显示“进入 VR”，手柄扳机选中文物、摇杆移动。
  */
 import * as THREE from 'three'
@@ -17,7 +16,6 @@ import type { ArtifactInfo, SceneData } from '../types'
 import { AssetLoader, type LoadTask } from './AssetLoader'
 import { AudioManager } from './AudioManager'
 import { buildStaticCollider, type StaticCollider } from './collisions'
-import { FractureEffect } from './FractureEffect'
 import { PlayerController } from './PlayerController'
 import type { ArtifactRuntime, EngineCallbacks, MaterialBackup, PerfInfo, XrState } from './types'
 
@@ -136,11 +134,6 @@ interface DropAnim {
   vy: number
 }
 
-interface RespawnAnim {
-  rt: ArtifactRuntime
-  elapsed: number
-}
-
 export interface MuseumEngineOptions {
   container: HTMLElement
   callbacks: EngineCallbacks
@@ -156,7 +149,6 @@ export class MuseumEngine {
   private readonly clock = new THREE.Clock()
   private readonly loader = new AssetLoader()
   private readonly audio = new AudioManager()
-  private fracture: FractureEffect
   private readonly player: PlayerController
 
   private collider: StaticCollider | null = null
@@ -165,8 +157,6 @@ export class MuseumEngine {
   private hallRoot: THREE.Group | null = null
   private readonly artifactsRoot = new THREE.Group()
   private readonly runtimes = new Map<number, ArtifactRuntime>()
-  /** 预切碎片 GLB 模板缓存：url → 模板根节点（加载失败为 null） */
-  private readonly fragmentTemplates = new Map<string, THREE.Object3D | null>()
 
   // ---- 交互状态 ----
   private selectedId: number | null = null
@@ -175,7 +165,6 @@ export class MuseumEngine {
   private holdByKey = false
   private holdDistance = 1.6
   private dropAnim: DropAnim | null = null
-  private readonly respawnAnims: RespawnAnim[] = []
   private activePickables: THREE.Mesh[] = []
   private readonly raycaster = new THREE.Raycaster()
   private readonly pointerNdc = new THREE.Vector2(0, 0)
@@ -267,15 +256,13 @@ export class MuseumEngine {
     this.setupScene()
     this.setupLights()
 
-    // ---------- 玩家 / 碎裂 / 音量 ----------
+    // ---------- 玩家 / 音量 ----------
     this.player = new PlayerController(this.camera, this.renderer.domElement, {
       spawn: new THREE.Vector3(0, 0, 9.3),
     })
     this.scene.add(this.player.rig)
     this.player.onLockChange = (locked) => this.callbacks.onLockChange?.(locked)
     this.player.onRespawn = () => this.callbacks.onToast?.('已回到展厅入口', 'info')
-
-    this.fracture = new FractureEffect(this.scene, null)
 
     this.audio.onGuideBlocked = () => this.callbacks.onGuideBlocked?.()
     this.audio.onNarrationEnded = () => this.callbacks.onNarrationEnded?.()
@@ -676,20 +663,15 @@ export class MuseumEngine {
           if (this.pickUp()) this.holdByKey = true
         }
         break
-      case 'KeyB':
+      case 'KeyM':
         if (event.repeat) return
         event.preventDefault()
-        this.fractureSelected()
+        this.toggleMute()
         break
       case 'KeyR':
         if (event.repeat) return
         event.preventDefault()
         this.resetSelected()
-        break
-      case 'KeyM':
-        if (event.repeat) return
-        event.preventDefault()
-        this.toggleMute()
         break
       case 'Escape':
         if (this.heldId !== null) this.putDown()
@@ -724,20 +706,12 @@ export class MuseumEngine {
   async load(sceneData: SceneData): Promise<void> {
     this.callbacks.onLoadProgress?.(0.02, '正在下载展厅模型…')
 
-    // 1. 任务清单：展厅（权重高）+ 每件文物 + 预切碎片（可选）
+    // 1. 任务清单：展厅（权重高）+ 每件文物
     const tasks: LoadTask[] = [{ url: sceneData.hall.model_url, weight: 8 }]
     const artifactTasks: Array<{ info: ArtifactInfo; index: number }> = []
-    const fragmentTasks: Array<{ url: string; index: number }> = []
     for (const info of sceneData.artifacts) {
       artifactTasks.push({ info, index: tasks.length })
       tasks.push({ url: info.model_url, weight: 2 })
-    }
-    for (const info of sceneData.artifacts) {
-      const url = info.fragment_model_url
-      if (url && !this.fragmentTemplates.has(url) && !fragmentTasks.some((t) => t.url === url)) {
-        fragmentTasks.push({ url, index: tasks.length })
-        tasks.push({ url, weight: 0.4 })
-      }
     }
 
     const results = await this.loader.loadBatch(tasks, (ratio) => {
@@ -776,10 +750,6 @@ export class MuseumEngine {
       console.warn('[MuseumEngine] 碰撞体构建失败，将禁用角色碰撞', error)
       this.collider = null
     }
-    // 重建碎裂控制器，注入碰撞体（用于碎片落地）
-    this.fracture.dispose()
-    this.fracture = new FractureEffect(this.scene, this.collider)
-
     // 3. 文物模型
     for (const task of artifactTasks) {
       const gltf = results[task.index]
@@ -789,11 +759,6 @@ export class MuseumEngine {
       }
       this.prepareArtifact(task.info, gltf.scene)
     }
-    for (const task of fragmentTasks) {
-      const gltf = results[task.index]
-      this.fragmentTemplates.set(task.url, gltf ? gltf.scene : null)
-    }
-
     // 4. 出生点 + 引导语音
     this.player.setSpawn(new THREE.Vector3().fromArray(sceneData.hall.spawn))
     this.audio.setGuide(sceneData.hall_guide?.url ?? null, sceneData.hall_guide?.duration_sec ?? 0)
@@ -876,7 +841,6 @@ export class MuseumEngine {
       initialScale: root.scale.x,
       restBox,
       radius: Math.max(sphere.radius, 0.15),
-      fractured: false,
       held: false,
       moved: false,
     }
@@ -922,7 +886,7 @@ export class MuseumEngine {
   private refreshPickables(): void {
     const list: THREE.Mesh[] = []
     for (const rt of this.runtimes.values()) {
-      if (rt.fractured || rt.held) continue
+      if (rt.held) continue
       if (!rt.info.interact.pickable) continue
       list.push(...rt.meshes)
     }
@@ -977,7 +941,7 @@ export class MuseumEngine {
     this.selectedId = id
     const rt = id !== null ? this.runtimes.get(id) : undefined
     if (rt) {
-      if (!rt.fractured) this.applyHighlight(rt, 'select')
+      this.applyHighlight(rt, 'select')
       this.callbacks.onSelectChange?.(rt.info)
       // 点击文物后立即播放讲解语音（若配置且启用）
       if (rt.info.audio) {
@@ -997,10 +961,6 @@ export class MuseumEngine {
     const rt = this.selectedId !== null ? this.runtimes.get(this.selectedId) : undefined
     if (!rt) {
       this.callbacks.onToast?.('先用准星或鼠标点击选中一件文物，再按 F 拾取', 'warn')
-      return false
-    }
-    if (rt.fractured) {
-      this.callbacks.onToast?.('文物已碎裂，请先点击“重置”恢复完整模型', 'warn')
       return false
     }
     if (!rt.info.interact.pickable) {
@@ -1040,9 +1000,7 @@ export class MuseumEngine {
     this.heldId = null
     this.holdByKey = false
     // 放下后回到选中/悬停档位（边光恢复较弱强度）
-    if (!rt.fractured) {
-      this.applyHighlight(rt, rt.info.id === this.selectedId ? 'select' : rt.info.id === this.hoveredId ? 'hover' : 'none')
-    }
+    this.applyHighlight(rt, rt.info.id === this.selectedId ? 'select' : rt.info.id === this.hoveredId ? 'hover' : 'none')
     this.callbacks.onHoldChange?.(null)
 
     const origin = rt.root.position.clone()
@@ -1078,91 +1036,48 @@ export class MuseumEngine {
     this.dropAnim = null
   }
 
-  // ======================================================================
-  // 碎裂 / 重置
-  // ======================================================================
-  fractureSelected(): boolean {
-    if (this.heldId !== null) this.putDown()
-    const rt = this.selectedId !== null ? this.runtimes.get(this.selectedId) : undefined
-    if (!rt) {
-      this.callbacks.onToast?.('请先选中一件要破坏的文物', 'warn')
-      return false
-    }
-    if (rt.fractured) {
-      this.callbacks.onToast?.('文物已经碎裂，点击“重置”可恢复原样', 'info')
-      return false
-    }
-    if (!rt.info.interact.fracturable) {
-      this.callbacks.onToast?.('这件文物受到力场保护，无法破坏', 'warn')
-      return false
-    }
-    if (this.dropAnim) this.finishDrop()
-
-    const impact = new THREE.Vector3().setFromMatrixPosition(rt.root.matrixWorld)
-    const templateUrl = rt.info.fragment_model_url
-    const template = templateUrl ? this.fragmentTemplates.get(templateUrl) ?? null : null
-
-    const ok = this.fracture.shatter(rt, { impact, fragmentTemplate: template })
-    if (!ok) {
-      this.callbacks.onToast?.('碎裂效果初始化失败，请重试', 'error')
-      return false
-    }
-    rt.fractured = true
-    rt.root.visible = false
-    if (rt.info.id === this.hoveredId) {
-      this.hoveredId = null
-      this.callbacks.onHoverChange?.(null)
-    }
-    this.refreshPickables()
-    this.callbacks.onFractureChange?.(rt.info.id, true)
-    this.callbacks.onToast?.(`「${rt.info.name}」已碎裂！碎片散落一地，点击“重置”可恢复原样`, 'success')
-    return true
-  }
-
-  /** 重置：选中文物 → 只重置它；未选中 → 重置所有被破坏/移动的文物 */
+  /** 重置：将拾取/移动过的文物恢复到初始展台位置与朝向（R 键 / 重置按钮） */
   resetSelected(): void {
-    if (this.heldId !== null) this.putDown(true)
+    // 若正手持文物，先安静放下，避免放下动画覆盖重置结果
+    if (this.heldId !== null) {
+      const rt = this.runtimes.get(this.heldId)
+      if (rt) {
+        rt.held = false
+        rt.root.position.copy(rt.initialPosition)
+        rt.root.rotation.copy(rt.initialRotation)
+        rt.root.scale.setScalar(rt.initialScale)
+        rt.moved = false
+        this.applyHighlight(rt, rt.info.id === this.selectedId ? 'select' : 'none')
+      }
+      this.heldId = null
+      this.holdByKey = false
+      this.callbacks.onHoldChange?.(null)
+    }
     if (this.dropAnim) this.finishDrop()
 
     const targets: ArtifactRuntime[] = []
     if (this.selectedId !== null) {
       const rt = this.runtimes.get(this.selectedId)
-      if (rt) targets.push(rt)
+      if (rt && rt.moved) targets.push(rt)
     } else {
       for (const rt of this.runtimes.values()) {
-        if (rt.fractured || rt.moved) targets.push(rt)
+        if (rt.moved) targets.push(rt)
       }
     }
     if (targets.length === 0) {
-      this.callbacks.onToast?.('没有需要重置的文物', 'info')
+      this.callbacks.onToast?.('所有文物都已在初始位置', 'info')
       return
     }
     for (const rt of targets) {
-      const wasFractured = rt.fractured
-      rt.moved = false
       rt.root.position.copy(rt.initialPosition)
       rt.root.rotation.copy(rt.initialRotation)
-      rt.held = false
-      if (wasFractured) {
-        this.fracture.restore(rt.info.id)
-        rt.fractured = false
-        rt.root.visible = true
-        // 重新出现的弹性放大动画（从 0.05 倍弹回原尺寸）
-        rt.root.scale.setScalar(rt.initialScale * 0.05)
-        this.respawnAnims.push({ rt, elapsed: 0 })
-        this.callbacks.onFractureChange?.(rt.info.id, false)
-      } else {
-        rt.root.scale.setScalar(rt.initialScale)
-      }
-    }
-    // 重新计算高亮（重置后选中文物恢复选中光效）
-    if (this.selectedId !== null) {
-      const rt = this.runtimes.get(this.selectedId)
-      if (rt) this.applyHighlight(rt, 'select')
+      rt.root.scale.setScalar(rt.initialScale)
+      rt.moved = false
+      this.applyHighlight(rt, rt.info.id === this.selectedId ? 'select' : 'none')
     }
     this.refreshPickables()
     const names = targets.map((t) => `「${t.info.name}」`).join('、')
-    this.callbacks.onToast?.(`已重置 ${names}`, 'success')
+    this.callbacks.onToast?.(`已重置 ${names} 到展台原位`, 'success')
   }
 
   // ======================================================================
@@ -1326,7 +1241,6 @@ export class MuseumEngine {
 
     this.player.update(dt, this.xrSession)
     this.updateInteraction(dt)
-    this.fracture.update(dt)
     this.updateAdaptiveQuality(rawDt)
     // 灯光切换按真实经过时间推进（即使低帧率也能在约 1 秒内完成过渡）
     this.updateLighting(Math.min(rawDt, 0.25))
@@ -1372,21 +1286,6 @@ export class MuseumEngine {
         this.finishDrop()
       }
     }
-    for (let i = this.respawnAnims.length - 1; i >= 0; i--) {
-      const anim = this.respawnAnims[i]
-      anim.elapsed += dt
-      const t = Math.min(1, anim.elapsed / 0.5)
-      // easeOutBack：从 0.05 倍弹到 1 倍
-      const c1 = 1.70158
-      const c3 = c1 + 1
-      const eased = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
-      anim.rt.root.scale.setScalar(anim.rt.initialScale * (0.05 + 0.95 * eased))
-      if (t >= 1) {
-        anim.rt.root.scale.setScalar(anim.rt.initialScale)
-        this.respawnAnims.splice(i, 1)
-      }
-    }
-
     // ---------- 2. 手持拖拽 ----------
     if (this.heldId !== null) {
       const rt = this.runtimes.get(this.heldId)
@@ -1430,12 +1329,12 @@ export class MuseumEngine {
     }
     if (nextHover !== this.hoveredId) {
       const prev = this.hoveredId !== null ? this.runtimes.get(this.hoveredId) : undefined
-      if (prev && !prev.fractured) {
+      if (prev) {
         this.applyHighlight(prev, prev.info.id === this.selectedId ? 'select' : 'none')
       }
       this.hoveredId = nextHover
       const next = nextHover !== null ? this.runtimes.get(nextHover) : undefined
-      if (next && !next.fractured) {
+      if (next) {
         this.applyHighlight(next, next.info.id === this.selectedId ? 'select' : 'hover')
       }
       this.callbacks.onHoverChange?.(nextHover)
@@ -1469,7 +1368,6 @@ export class MuseumEngine {
     const session = this.renderer.xr.getSession()
     if (session) void session.end().catch(() => undefined)
 
-    this.fracture.dispose()
     this.audio.dispose()
     this.player.dispose()
     this.collider?.dispose()

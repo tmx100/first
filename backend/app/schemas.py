@@ -84,7 +84,6 @@ class ColliderIn(BaseModel):
 
 class InteractIn(BaseModel):
     pickable: bool = True
-    fracturable: bool = True
     click_distance: float = Field(default=5.0, ge=1.0, le=15.0)
 
 
@@ -100,7 +99,6 @@ class ArtifactWrite(BaseModel):
 
     cover_image_path: str | None = Field(default=None, max_length=255)
     model_path: str = Field(min_length=1, max_length=255)
-    fragment_model_path: str | None = Field(default=None, max_length=255)
     audio_id: int | None = None
 
     transform: TransformIn = Field(default_factory=TransformIn)
@@ -110,7 +108,7 @@ class ArtifactWrite(BaseModel):
     status: Literal[0, 1] = 1
     sort_order: int = Field(default=0, ge=0, le=9999)
 
-    @field_validator("cover_image_path", "fragment_model_path")
+    @field_validator("cover_image_path")
     @classmethod
     def empty_to_none(cls, v: str | None) -> str | None:
         return v or None

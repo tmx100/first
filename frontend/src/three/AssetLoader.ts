@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 
 export interface LoadTask {
   url: string
@@ -16,11 +17,21 @@ export type ProgressHandler = (ratio: number) => void
 export class AssetLoader {
   private readonly manager: THREE.LoadingManager
   private readonly loader: GLTFLoader
+  private readonly dracoLoader: DRACOLoader
   private readonly cache = new Map<string, Promise<GLTF>>()
 
   constructor() {
     this.manager = new THREE.LoadingManager()
     this.loader = new GLTFLoader(this.manager)
+    // Rooswijk 沉船三维扫描模型使用 KHR_draco_mesh_compression，必须注册本地解码器
+    this.dracoLoader = new DRACOLoader(this.manager)
+    this.dracoLoader.setDecoderPath('/static/draco/')
+    this.loader.setDRACOLoader(this.dracoLoader)
+  }
+
+  dispose(): void {
+    this.dracoLoader.dispose()
+    this.cache.clear()
   }
 
   /** 加载单个 GLB（同 URL 只请求一次，返回同一份 gltf 对象；调用方需要自行 clone 场景） */

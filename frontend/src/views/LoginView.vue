@@ -21,14 +21,14 @@
             <ellipse cx="32" cy="32" rx="29" ry="10" fill="none" stroke="#7fe3ff" stroke-width="1.4" opacity="0.55" transform="rotate(-24 32 32)" />
           </svg>
           <div>
-            <p class="eyebrow">PORT LEADING TO THE WORLD</p>
-            <h1>港通天下</h1>
+            <p class="eyebrow">UNDERWATER ARCHAEOLOGY · SHIPWRECK RELICS</p>
+            <h1>沉船遗珍</h1>
           </div>
         </div>
-        <p class="brand-sub">中国港口历史 · 海洋文明叙事展厅</p>
+        <p class="brand-sub">水下考古文物线上展厅 · 小白礁Ⅰ号 × 罗兹维克号</p>
         <p class="brand-desc">
-          在环形浮雕长墙的展厅里，自由漫游、细看每一件诉说中国港口故事的文物。<br />
-          选中文物可聆听讲解，按下 <kbd>F</kbd> 将其抬离展台拖拽把玩，也可以亲手击碎它，再一键复原。
+          在环形展厅中自由漫游，细看小白礁Ⅰ号与罗兹维克号两艘沉船出水的十件文物。<br />
+          选中文物可聆听讲解，按下 <kbd>F</kbd> 可将其抬离展台拖拽把玩。
         </p>
         <ul class="feature-list">
           <li>
@@ -41,8 +41,8 @@
           <li>
             <span class="dot amber"></span>
             <div>
-              <strong>拾取 · 碎裂 · 重置</strong>
-              <span>预切碎片与 three-pinata 实时 Voronoi 碎裂双路径</span>
+              <strong>拾取 · 拖拽观察</strong>
+              <span>按 F 抬离展台，移动鼠标旋转观察、滚轮调节远近</span>
             </div>
           </li>
           <li>
@@ -121,7 +121,7 @@
         </el-form>
 
         <p class="panel-foot text-faint">
-          登录即表示遵守展厅参观守则：爱护文物，破碎后记得重置。
+          登录即表示遵守展厅参观守则：爱护文物，文明参观。
         </p>
       </section>
     </div>

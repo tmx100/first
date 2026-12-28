@@ -67,7 +67,7 @@ def build_scene(db: Session) -> dict[str, Any]:
     return {
         "scene_version": _scene_version(db, artifacts, guide),
         "hall": {
-            "name": manifest.get("hall", {}).get("name", "港通天下 · 海洋文明叙事展厅"),
+            "name": manifest.get("hall", {}).get("name", "沉船遗珍 · 水下考古文物展"),
             "model_url": manifest.get("hall", {}).get("model_url", "/static/models/hall.glb"),
             "spawn": manifest.get("hall", {}).get("spawn", [0.0, 0.0, 9.3]),
         },

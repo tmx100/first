@@ -59,7 +59,7 @@ def seed_database() -> bool:
         visitor = User(
             username=settings.seed_user_username,
             password_hash=hash_password(settings.seed_user_password),
-            nickname="星际访客",
+            nickname="水下访客",
             role=UserRole.user,
             status=1,
         )
@@ -98,7 +98,6 @@ def seed_database() -> bool:
             artifact.description = payload.description
             artifact.cover_image_path = payload.cover_image_path
             artifact.model_path = payload.model_path
-            artifact.fragment_model_path = payload.fragment_model_path
             artifact.audio_id = payload.audio_id
             artifact.position_x, artifact.position_y, artifact.position_z = payload.transform.position
             artifact.rotation_x, artifact.rotation_y, artifact.rotation_z = payload.transform.rotation
@@ -115,7 +114,7 @@ def seed_database() -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="星骸馆数据库初始化")
+    parser = argparse.ArgumentParser(description="沉船遗珍数据库初始化")
     parser.add_argument("--reset", action="store_true", help="清空三张表后重建（危险）")
     args = parser.parse_args()
 

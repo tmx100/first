@@ -6,7 +6,7 @@ from typing import Any
 
 from .models import Artifact, Audio, User
 
-DEFAULT_INTERACT = {"pickable": True, "fracturable": True, "click_distance": 5.0}
+DEFAULT_INTERACT = {"pickable": True, "click_distance": 5.0}
 
 
 def _iso(dt: datetime | None) -> str | None:
@@ -77,8 +77,6 @@ def artifact_out(artifact: Artifact, *, include_disabled_audio: bool = False) ->
         "cover_url": artifact.cover_image_path,
         "model_path": artifact.model_path,
         "model_url": artifact.model_path,
-        "fragment_model_path": artifact.fragment_model_path,
-        "fragment_model_url": artifact.fragment_model_path,
         "audio_id": artifact.audio_id,
         "audio": audio_data,
         "transform": {

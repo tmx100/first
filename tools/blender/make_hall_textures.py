@@ -26,6 +26,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 TMP.mkdir(parents=True, exist_ok=True)
 
 FONT_DIR = Path("C:/Windows/Fonts")
+GALLERY_NAME = "港通天下 · 中国港口历史陈列"
 SAND_LIGHT = np.array([0.93, 0.845, 0.69], dtype=np.float32)
 SAND_DARK = np.array([0.26, 0.19, 0.12], dtype=np.float32)
 
@@ -1069,7 +1070,7 @@ def _make_panel(key: str, info: dict, W: int = 1536, H: int = 512, S: int = 2) -
         d.text((78 * S, y0 + i * line_h), ln, fill=soft, font=bf)
 
     # 6) 底栏：馆名 + 关键词
-    d.text(P(78, 456), "港通天下 · 中国港口历史陈列", fill=(226, 192, 132, 170), font=font("STZHONGS.TTF", 21 * S))
+    d.text(P(78, 456), GALLERY_NAME, fill=(226, 192, 132, 170), font=font("STZHONGS.TTF", 21 * S))
     kw = f"关键词  ·  {info['keywords']}"
     kw_font = font("STZHONGS.TTF", 22 * S)
     kw_w = d.textlength(kw, font=kw_font)
