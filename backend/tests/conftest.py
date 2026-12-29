@@ -33,7 +33,6 @@ def _write(rel: str, data: bytes) -> None:
 
 _write("models/hall.glb", FAKE_GLB)
 _write("models/artifacts/core.glb", FAKE_GLB)
-_write("models/artifacts/core_fragments.glb", FAKE_GLB)
 _write("audio/guide.mp3", b"ID3" + b"\x00" * 64)
 _write("images/core.webp", b"RIFF\x00\x00\x00\x00WEBP")
 
@@ -72,11 +71,10 @@ _write("images/core.webp", b"RIFF\x00\x00\x00\x00WEBP")
                     "description": "据传是旧纪元轨道站的能量枢纽残片。",
                     "cover_image_path": "/static/images/core.webp",
                     "model_path": "/static/models/artifacts/core.glb",
-                    "fragment_model_path": "/static/models/artifacts/core_fragments.glb",
                     "audio_key": "core",
                     "transform": {"position": [0, 1.75, 2.5], "rotation": [0, 0, 0], "scale": 1.35},
                     "collider": {"size": [0.8, 1.0, 0.8], "offset": [0, 0.5, 0]},
-                    "interact": {"pickable": True, "fracturable": True, "click_distance": 5.0},
+                    "interact": {"pickable": True, "click_distance": 5.0},
                     "status": 1,
                     "sort_order": 1,
                 }

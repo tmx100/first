@@ -6,7 +6,7 @@ from typing import Any
 
 from .models import Artifact, Audio, User
 
-DEFAULT_INTERACT = {"pickable": True, "fracturable": True, "explodable": True, "movable": True, "click_distance": 5.0}
+DEFAULT_INTERACT = {"pickable": True, "explodable": True, "movable": True, "click_distance": 5.0}
 
 
 def _iso(dt: datetime | None) -> str | None:
@@ -50,7 +50,10 @@ def artifact_out(artifact: Artifact, *, include_disabled_audio: bool = False) ->
     """文物输出结构：前台展厅与后台管理共用，字段与创建/更新请求体保持一致。"""
     interact = dict(DEFAULT_INTERACT)
     if isinstance(artifact.interact_config, dict):
-        interact.update(artifact.interact_config)
+        # 只保留当前受支持的交互开关，忽略旧数据中已废弃的字段
+        for key in DEFAULT_INTERACT:
+            if key in artifact.interact_config:
+                interact[key] = artifact.interact_config[key]
 
     # 展厅只下发启用状态的讲解语音
     audio_data = None
@@ -77,8 +80,6 @@ def artifact_out(artifact: Artifact, *, include_disabled_audio: bool = False) ->
         "cover_url": artifact.cover_image_path,
         "model_path": artifact.model_path,
         "model_url": artifact.model_path,
-        "fragment_model_path": artifact.fragment_model_path,
-        "fragment_model_url": artifact.fragment_model_path,
         "audio_id": artifact.audio_id,
         "audio": audio_data,
         "transform": {

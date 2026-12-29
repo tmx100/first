@@ -84,7 +84,6 @@ class ColliderIn(BaseModel):
 
 class InteractIn(BaseModel):
     pickable: bool = True
-    fracturable: bool = True
     # 是否允许在展厅内做结构分解（E 键 / 信息面板「分解」按钮）；单部件整体文物可设为 False
     explodable: bool = True
     # 是否允许按 F 拾取移动；固定在展台 / 厅心潮池中的大型展品设为 False（仍可点选查看）
@@ -104,7 +103,6 @@ class ArtifactWrite(BaseModel):
 
     cover_image_path: str | None = Field(default=None, max_length=255)
     model_path: str = Field(min_length=1, max_length=255)
-    fragment_model_path: str | None = Field(default=None, max_length=255)
     audio_id: int | None = None
 
     transform: TransformIn = Field(default_factory=TransformIn)
@@ -114,7 +112,7 @@ class ArtifactWrite(BaseModel):
     status: Literal[0, 1] = 1
     sort_order: int = Field(default=0, ge=0, le=9999)
 
-    @field_validator("cover_image_path", "fragment_model_path")
+    @field_validator("cover_image_path")
     @classmethod
     def empty_to_none(cls, v: str | None) -> str | None:
         return v or None

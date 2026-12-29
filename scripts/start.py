@@ -152,7 +152,7 @@ name = url.database
 if not name:
     print("[错误] DATABASE_URL 未指定数据库名。")
     sys.exit(2)
-admin = url.set(database=None)
+admin = url._replace(database=None)
 engine = create_engine(admin.render_as_string(hide_password=False), isolation_level="AUTOCOMMIT")
 with engine.connect() as conn:
     conn.execute(text(

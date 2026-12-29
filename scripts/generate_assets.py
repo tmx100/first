@@ -61,7 +61,7 @@ GUIDE_TEXT = (
 GUIDE_VOICE = "zh-CN-XiaoxiaoNeural"
 
 # ---------------------------------------------------------------------------
-# 在展文物（当前 4 件），摆放参数取自展厅布局 assets/tmp/hall_layout.json：
+# 在展文物（当前 11 件），摆放参数取自展厅布局 assets/tmp/hall_layout.json：
 # 参观动线：入口右转沿 θ 递增依次 序厅(Z1) → 第一~第三篇章 → 终章(Z5)
 #   CN01 青铜缶：序厅 Z1-2，θ=332.4°、台面高 0.90，three 坐标 (7.7986, 0.90, 4.077)；yaw=-117.6°（θ-450°）
 #   SS02 金叶子：第一篇章 Z2-2，θ=378.2°、台面高 0.90，three 坐标 (8.3598, 0.90, -2.7485)；yaw=-71.8°
@@ -70,7 +70,7 @@ GUIDE_VOICE = "zh-CN-XiaoxiaoNeural"
 #              剑底以下没入池面：position y = center_pre_z − pool_sink（模型导出时已按包围盒中心居中）
 # yaw 单位度，使文物正面朝向厅心；模型原点为包围盒中心 → position y = 台面高 + 模型高/2 + 0.01
 # 注：MOD01 为 1:40 展示模型，XY 原点在门架中心（不是包围盒中心），position 直接落在展台中心
-# 注：interact 除 pickable / fracturable / click_distance 外，另支持 explodable（结构分解）与 movable（可拾取移动）
+# 注：interact 除 pickable / click_distance 外，另支持 explodable（结构分解）与 movable（可拾取移动）
 # ---------------------------------------------------------------------------
 ARTIFACTS = [
     {
@@ -94,7 +94,6 @@ ARTIFACTS = [
         ),
         "voice": "zh-CN-XiaoxiaoNeural",
         "model_src": "CN01_FEATHER_BOAT_FOU.glb",
-        "fragment_src": None,
         "cover_src": REVIEW_DIR / "artifacts" / "CN01_FEATHER_BOAT_FOU_whole.png",
         "audio_file": "CN01_feather_boat_fou.mp3",
         "model_file": "CN01_feather_boat_fou.glb",
@@ -129,7 +128,6 @@ ARTIFACTS = [
         ),
         "voice": "zh-CN-XiaoxiaoNeural",
         "model_src": "SS02_GOLD_LEAF.glb",
-        "fragment_src": None,
         "cover_src": REVIEW_DIR / "artifacts" / "SS02_GOLD_LEAF_whole.png",
         "audio_file": "SS02_gold_leaf.mp3",
         "model_file": "SS02_gold_leaf.glb",
@@ -166,7 +164,6 @@ ARTIFACTS = [
         ),
         "voice": "zh-CN-XiaoxiaoNeural",
         "model_src": "MOD01_CONTAINER_CRANE.glb",
-        "fragment_src": None,
         "cover_src": REVIEW_DIR / "artifacts" / "MOD01_CONTAINER_CRANE_whole.png",
         "audio_file": "MOD01_container_crane.mp3",
         "model_file": "MOD01_container_crane.glb",
@@ -207,7 +204,6 @@ ARTIFACTS = [
         ),
         "voice": "zh-CN-XiaoxiaoNeural",
         "model_src": "SH01_SONG_SHENZHOU.glb",
-        "fragment_src": None,
         "cover_src": REVIEW_DIR / "artifacts" / "SH01_SONG_SHENZHOU_whole.png",
         "audio_file": "SH01_song_shenzhou.mp3",
         "model_file": "SH01_song_shenzhou.glb",
@@ -219,14 +215,236 @@ ARTIFACTS = [
         "click_distance": 15.0,
         "sort_order": 4,
         "extra_height": 0.0,
-        # 厅心神舟：固定在潮池中不可拾取；22 个命名部件逐件可拆，但单件碎裂只会切到第一块网格，故不开放破坏
+        # 厅心神舟：固定在潮池中不可拾取，但 22 个命名部件可逐件拆开，故开放结构分解
         "movable": False,
-        "fracturable": False,
         "explodable": True,
         "hull_length": 12.08,
         "hull_beam": 3.44,
         "draft": 1.2,
         "mast_top": 5.85,
+    },
+    # ---- 小白礁 I 号清代沉船出水文物（NB01–NB07，外部水下考古模型包）----
+    # 模型原点在底面中心（非包围盒中心），dimensions 为实测 (宽, 深, 高) 米；
+    # position.y = 台面高 0.90 + 0.01 − bbox.min.y × scale，yaw = θ − 90° 使正面朝向厅心。
+    {
+        "key": "NB01",
+        "code": "NB01_QINGHUA_DOU",
+        "name": "清·青花瓷豆（蓝地白花莲瓣纹）",
+        "category": "出水瓷器",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水青花瓷豆：喇叭圈足、束腰柄承托十六瓣花口豆盘，外壁蓝地白花莲瓣开光，内壁绘折枝莲纹。",
+        "description": (
+            "青花瓷豆是清代常见的供器与陈设器。此件出水于象山渔山列岛「小白礁 I 号」清代沉船，通高 10.75 厘米、口径约 18 厘米。器形由喇叭形圈足、束腰柄和半球形豆盘组成，口沿压印成十六瓣花口，线条自下而上收放有致。\n\n"
+            "外壁以青花分层装饰：口沿为青蓝宽带与双弦纹，腹部十六个莲瓣开光内绘对称宝杵花，柄部饰八组朝下如意云头，足部绕斜方格锦纹与弦纹；豆盘内壁则以蓝地白花绘折枝莲纹。青花发色浓艳，纹样随器形转折起伏，是清代民窑青花中颇见巧思的一路。\n\n"
+            "本件模型依据出水文物公开照片程序化复原，外壁与内壁分件建模，纹饰由贴图呈现；展厅按实物约 1.6 倍放大陈列，便于近观花口与青花纹样。"
+        ),
+        "narration": (
+            "这件青花瓷豆出水于象山渔山列岛的小白礁一号清代沉船。"
+            "它通高约十厘米，由喇叭形圈足、束腰柄和花口豆盘组成，口沿做成十六瓣花形。"
+            "外壁以青花分层装饰，十六个莲瓣开光里绘着对称的宝杵花；"
+            "豆盘内壁则绘有一朵折枝莲纹。"
+            "清代青花瓷沿着海路行销各地，这一抹幽蓝也随商船沉入了东海。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB01_QINGHUA_DOU.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB01_QINGHUA_DOU_whole.png",
+        "audio_file": "NB01_qinghua_dou.mp3",
+        "model_file": "NB01_qinghua_dou.glb",
+        "pedestal": (8.7764, 0.90, -0.6445),
+        "yaw": -85.8,
+        "scale": 1.6,
+        "click_distance": 6.0,
+        "sort_order": 6,
+        "extra_height": 0.0,
+        "dimensions": (0.1854, 0.1854, 0.1079),
+    },
+    {
+        "key": "NB02",
+        "code": "NB02_QINGHUA_BOWL",
+        "name": "清·青花瓷碗（缠枝花卉纹）",
+        "category": "出水瓷器",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水青花瓷碗：敞口弧腹、圈足，外壁满绘缠枝花卉，内壁中心团花与四组折枝，青花淡雅。",
+        "description": (
+            "青花瓷碗是清代民窑最大宗的生产品类之一，既供日用，也随商船外销。此件出水于「小白礁 I 号」沉船，高 6.55 厘米、口径 14.68 厘米、足径约 6.5 厘米，敞口、弧腹、圈足，器形规整。\n\n"
+            "外壁口沿绘双弦纹，腹部满绘缠枝花卉：四朵主花由波状主藤与双线伴藤串联，间以叶片、副花与卷须花蕾，下腹与足部再以双线收束；内壁中心为双圈团花，井壁绘四组小折枝花，口沿绕窄青边与双圈线。青花色调清雅，笔意流畅。\n\n"
+            "本件模型依据公开照片程序化复原，内外壁分件建模，纹饰由贴图呈现；展厅按实物约 1.6 倍放大陈列。"
+        ),
+        "narration": (
+            "这件青花瓷碗也出自小白礁一号沉船。"
+            "它高约六点五厘米，敞口弧腹，下承圈足。"
+            "外壁满绘缠枝花卉，四朵主花由波状藤蔓串联，间以叶片和花蕾；"
+            "碗内中心是一朵团花，四壁还点缀着四组小折枝。"
+            "青花色调清雅，是清代民窑日用瓷中常见的装饰。"
+            "碗、盘、豆这类瓷器耐海水浸泡，往往是沉船出水文物里数量最多的一类。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB02_QINGHUA_BOWL.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB02_QINGHUA_BOWL_whole.png",
+        "audio_file": "NB02_qinghua_bowl.mp3",
+        "model_file": "NB02_qinghua_bowl.glb",
+        "pedestal": (7.4465, 0.90, -4.6893),
+        "yaw": -57.8,
+        "scale": 1.6,
+        "click_distance": 6.0,
+        "sort_order": 7,
+        "extra_height": 0.0,
+        "dimensions": (0.1468, 0.1468, 0.0623),
+    },
+    {
+        "key": "NB03",
+        "code": "NB03_WUCAI_JAR",
+        "name": "清·五彩盖罐（海生物凝结）",
+        "category": "出水瓷器",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水五彩将军罐：盖钮三级宝珠，白釉五彩花卉，腹部与盖面凝结厚层钙质海生物结壳、藤壶与藻膜。",
+        "description": (
+            "这件五彩盖罐出水于「小白礁 I 号」沉船，通高 30 厘米、腹径 25.2 厘米，为乾隆式将军罐造型：圈足、鼓腹、短直颈，折沿盖上立竹节钮座与三级宝珠尖钮，盖与罐可分。白釉上以红、绿、黄绘五彩花卉，腹部六组主花、肩部红点与绿璎珞带，盖面饰绿红卷枝。\n\n"
+            "沉船长期埋藏海底，罐体腹部与盖面凝结了厚层钙质结壳，最厚处约 10 毫米，其上附着藤壶壳板、龙介虫管、深色孔洞与橄榄绿藻膜，原本的五彩纹饰只在结壳间隙隐约透出。这件器物因此不仅是一件瓷器，也是一枚记录海底埋藏环境的「时间胶囊」。\n\n"
+            "本件模型依据公开照片程序化复原：结壳与藤壶为参数化近似生成，被结壳遮盖的五彩纹饰属保守补全；展厅按实物约 1.2 倍放大陈列。"
+        ),
+        "narration": (
+            "这件五彩盖罐同样出自小白礁一号沉船。"
+            "它通高三十厘米，是清代乾隆式将军罐造型，盖顶立着三级宝珠钮。"
+            "白釉上用红、绿、黄绘着五彩花卉。"
+            "沉入海底的岁月里，它的腹部和盖面结满了厚厚的钙质结壳、藤壶和藻膜，最厚的地方约有一厘米，原本鲜艳的彩绘只在结壳缝隙里若隐若现，也把那段海底时光留在了器物表面。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB03_WUCAI_JAR.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB03_WUCAI_JAR_whole.png",
+        "audio_file": "NB03_wucai_jar.mp3",
+        "model_file": "NB03_wucai_jar.glb",
+        "pedestal": (5.4661, 0.90, 6.8965),
+        "yaw": -141.6,
+        "scale": 1.2,
+        "click_distance": 6.0,
+        "sort_order": 5,
+        "extra_height": 0.0,
+        "dimensions": (0.265, 0.2649, 0.3),
+    },
+    {
+        "key": "NB04",
+        "code": "NB04_YUANHE_SEAL",
+        "name": "清·「源合盛记」叶腊石印章",
+        "category": "出水印章",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水叶腊石私印：印面 2.8 厘米见方，阴刻楷书「源合盛记」四字，双线边框，是清代商号信物的实物见证。",
+        "description": (
+            "这是一枚叶腊石质地的方形私印，出水于「小白礁 I 号」沉船。印面 28×28 毫米，通高约 42 毫米；印文分两列，左列自上而下为「源」「合」，右列自上而下为「盛」「记」，读作「源合盛记」。字口阴刻，楷体字形清晰，槽底圆化，印面四周起双线边框，最外一周为凸起边栏，带红褐沁色与磨耗高光。\n\n"
+            "从印文看，它很可能是清代商号的经营性印章，用于货物、账目或票据的钤记，与沉船所载贸易货物相互印证。印体通高在照片中不可见，模型参照同类私印「高约为面宽 1.4 至 1.6 倍」推定，属示意性复原；印面汉字为示意释读，并非拓本逐笔复原。\n\n"
+            "本件模型依据公开照片程序化重建，印面为真实几何浮雕加底色与法线贴图；因印体甚小，展厅按实物 4 倍放大陈列，便于辨认印文。"
+        ),
+        "narration": (
+            "这枚小小的叶腊石印章，出水于小白礁一号沉船。"
+            "印面只有二十八毫米见方，上面阴刻着四个楷书字：左边自上而下是源、合，右边是盛、记，读作源合盛记。"
+            "它很可能是一家清代商号的经营性印章，用来给货物或票据钤记。"
+            "印章虽然体量不大，却为这艘沉船的贸易背景提供了难得的名物线索。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB04_YUANHE_SEAL.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB04_YUANHE_SEAL_whole.png",
+        "audio_file": "NB04_yuanhe_seal.mp3",
+        "model_file": "NB04_yuanhe_seal.glb",
+        "pedestal": (1.8296, 0.90, -8.6077),
+        "yaw": -12.0,
+        "scale": 4.0,
+        "click_distance": 6.0,
+        "sort_order": 9,
+        "extra_height": 0.0,
+        "dimensions": (0.0281, 0.0281, 0.0418),
+    },
+    {
+        "key": "NB05",
+        "code": "NB05_QIANLONG_COINS",
+        "name": "清·乾隆嘉庆道光通宝铜钱（三十枚）",
+        "category": "古钱币",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水铜钱三十枚，乾隆、嘉庆、道光三朝通宝成组排列，方圆郭廓清晰，锈色灰白、青灰与土黄相间。",
+        "description": (
+            "这组铜钱共三十枚，出水于「小白礁 I 号」沉船，按原物照片排成五行六列，整组外包约 19.4×16 厘米。单枚直径 23.4 至 25.4 毫米、厚 1.05 至 1.35 毫米，外圆内方，面背均有周郭与穿郭，方孔朝向略有错落。\n\n"
+            "钱文正面为「乾隆通宝」「嘉庆通宝」「道光通宝」三种，各十枚混排，材质锈色分别偏灰白、青灰与土黄，对应海底埋藏形成的不同锈蚀面貌。由于出水后钱文多已锈蚀难辨，具体年号对应、锈斑形态与直径差异为依沉船年代背景所作的保守设定；背面钱局文字未能释读，以抽象笔画示意。\n\n"
+            "本件模型依据公开照片程序化复原，三十枚钱币为独立网格，逐枚排布与随机转角均与照片大体重合；展厅按实物 2 倍放大陈列。"
+        ),
+        "narration": (
+            "这组铜钱一共三十枚，出水于小白礁一号沉船，排成五行六列。"
+            "它们分别是乾隆通宝、嘉庆通宝和道光通宝，直径大约二点四厘米。"
+            "由于长期泡在海底，钱文大多已经锈蚀难辨，锈色也分成灰白、青灰和土黄。"
+            "清代道光年间，铜钱仍是市面流通的主要货币，这组钱币也为判断沉船年代提供了参考。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB05_QIANLONG_COINS.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB05_QIANLONG_COINS_whole.png",
+        "audio_file": "NB05_qianlong_coins.mp3",
+        "model_file": "NB05_qianlong_coins.glb",
+        "pedestal": (6.0909, 0.90, -6.3515),
+        "yaw": -43.8,
+        "scale": 2.0,
+        "click_distance": 6.0,
+        "sort_order": 8,
+        "extra_height": 0.0,
+        "dimensions": (0.1938, 0.1602, 0.0027),
+    },
+    {
+        "key": "NB06",
+        "code": "NB06_MENGCHEN_TEAPOT",
+        "name": "清·孟臣款紫砂壶",
+        "category": "紫砂器",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水紫砂水平壶：扁圆鼓腹、短弯流、C 形把，壶盖已失，红褐泥色带火疵水渍，为清代外销茶具。",
+        "description": (
+            "这把紫砂壶出水于「小白礁 I 号」沉船，壶身最大腹径 10.5 厘米，通高 5.56 厘米，含流与把总宽约 15 厘米。器形为「水平壶」式：矮圈足，扁圆鼓腹，肩部收至短颈，口沿作厚唇盘口；C 形圆截面耳把与短弯直流分别嵌接于肩部两侧。\n\n"
+            "照片显示此壶出水时已缺失壶盖，模型按「盖缺失」处理，未补配壶盖，壶内腔以深色材质单独建出。壶身呈红褐紫砂泥色，腹面可见深浅不一的水渍与火疵斑，细砂质感明显。孟臣款紫砂壶在清代闽粤及南洋一带广受欢迎，常随商船外销，是海上茶贸易的见证。\n\n"
+            "本件模型依据公开照片程序化复原，把、流与器身为穿插结合的独立网格；款识位置在照片中不可见，未建模。展厅按实物 1.8 倍放大陈列。"
+        ),
+        "narration": (
+            "这把紫砂壶同样出水于小白礁一号沉船，壶身扁圆，配短弯流和 C 形耳把。"
+            "壶盖已经缺失，只留下敞口和内腔。"
+            "壶身是红褐色的紫砂泥，表面深浅不一的斑痕，是长期海水浸泡留下的水渍。"
+            "孟臣款紫砂壶在清代闽粤和南洋一带很受欢迎，常随商船远销海外，也是海上茶贸易的一件实物见证。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB06_MENGCHEN_TEAPOT.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB06_MENGCHEN_TEAPOT_whole.png",
+        "audio_file": "NB06_mengchen_teapot.mp3",
+        "model_file": "NB06_mengchen_teapot.glb",
+        "pedestal": (-1.8296, 0.90, -8.6077),
+        "yaw": 12.0,
+        "scale": 1.8,
+        "click_distance": 6.0,
+        "sort_order": 10,
+        "extra_height": 0.0,
+        "dimensions": (0.151, 0.1054, 0.0605),
+    },
+    {
+        "key": "NB07",
+        "code": "NB07_BROWN_EWER",
+        "name": "清·褐釉执壶（海生物附着）",
+        "category": "出水瓷器",
+        "era": "清·道光",
+        "summary": "小白礁 I 号沉船出水褐釉执壶：盘口短颈、卵形腹、粗短弯流，无柄，颈肩与腹侧凝结白色龙介虫管和藤壶壳板。",
+        "description": (
+            "这件执壶出水于「小白礁 I 号」沉船，通高约 30 厘米、最大腹径 22.2 厘米、流尖至器身通宽约 24.1 厘米（高度依据照片比例假定）。器形为厚卷唇盘口、短颈、丰满卵形腹，下腹渐收成近圆底；右肩出一支粗短弯流，流根粗壮、向上前方弯出，器身不见把手——原器或本无柄，也可能把手已残失。\n\n"
+            "釉色深褐近黑，表面带油脂光泽与横向拉坯、釉痕，下腹与底部偏黄褐，覆有灰白色埋藏尘膜。最醒目的是海生物附着：颈下周圈、右肩经腹侧向右下延伸的斜向大片、左肩与左腹的散片，由白色钙质龙介虫管、小藤壶壳板与深色孔洞组成，最厚约 13 毫米；肩部另附数枚深色锰质结核。附着物的位置与厚度为依据照片分布大势的参数化生成，并非逐管还原。\n\n"
+            "本件模型依据公开照片程序化重建，展厅按实物 1.3 倍放大陈列。"
+        ),
+        "narration": (
+            "这件褐釉执壶出水于小白礁一号沉船。"
+            "它高约三十厘米，盘口短颈、腹部浑圆，右肩伸出一支粗短的弯流，器身没有把手。"
+            "深褐色的釉面带着油脂般的光泽。"
+            "在海底的岁月里，它的颈部和肩腹附着了一层厚厚的白色海生物结壳，有龙介虫管、小藤壶，还有深色的结核，最厚的地方超过一厘米，像给执壶披上了一件海生物的衣裳。"
+        ),
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "model_src": "NB07_BROWN_EWER.glb",
+        "cover_src": REVIEW_DIR / "artifacts" / "NB07_BROWN_EWER_whole.png",
+        "audio_file": "NB07_brown_ewer.mp3",
+        "model_file": "NB07_brown_ewer.glb",
+        "pedestal": (-7.9625, 0.90, -3.7469),
+        "yaw": 64.8,
+        "scale": 1.3,
+        "click_distance": 6.0,
+        "sort_order": 11,
+        "extra_height": 0.0,
+        "dimensions": (0.2413, 0.2254, 0.299),
     },
 ]
 
@@ -421,7 +639,7 @@ def main() -> int:
     ensure_audio("guide", GUIDE_TEXT, GUIDE_VOICE, AUDIO_DIR / guide_file, args.force_tts or "guide" in only)
     guide_dur, guide_size = probe_mp3(AUDIO_DIR / guide_file)
 
-    # 3. 文物：模型 / 碎片 / 封面 / 语音
+    # 3. 文物：模型 / 封面 / 语音
     sizes = load_sizes()
     audios: list[dict] = [
         {
@@ -440,21 +658,13 @@ def main() -> int:
         key = item["key"]
         code = item["code"]
 
-        # 模型文件（碎片模型可选：未提供时前端走实时 Voronoi 碎裂）
+        # 模型文件
         model_src = EXPORT_DIR / item["model_src"]
-        frag_name = item.get("fragment_src")
-        frag_src = EXPORT_DIR / frag_name if frag_name else None
         model_dst = MODELS_DIR / item["model_file"]
         if not model_src.is_file():
             raise FileNotFoundError(f"缺少文物模型：{model_src}")
         shutil.copy2(model_src, model_dst)
-        if frag_src is not None:
-            frag_dst = MODELS_DIR / item["model_file"].replace(".glb", "_fragments.glb")
-            shutil.copy2(frag_src, frag_dst)
-            log(f"{code}：模型 {model_dst.name}（{model_dst.stat().st_size} B），碎片 {frag_dst.name}（{frag_dst.stat().st_size} B）")
-        else:
-            frag_dst = None
-            log(f"{code}：模型 {model_dst.name}（{model_dst.stat().st_size} B），无预切碎片（实时碎裂）")
+        log(f"{code}：模型 {model_dst.name}（{model_dst.stat().st_size} B）")
 
         # 封面
         cover_dst = COVERS_DIR / item["model_file"].replace(".glb", ".webp")
@@ -477,7 +687,7 @@ def main() -> int:
         )
 
         # 摆放：模型原点为几何中心 → y = 展台顶面高度 + 模型高度的一半 × 缩放 + 额外悬浮
-        w, d, h = sizes.get(key, (0.8, 0.8, 0.8))
+        w, d, h = item.get("dimensions") or sizes.get(key, (0.8, 0.8, 0.8))
         scale = float(item["scale"])
         px, top, pz = item["pedestal"]
         if item.get("pool_sink") is not None:
@@ -506,7 +716,6 @@ def main() -> int:
                 "description": item["description"],
                 "cover_image_path": f"/static/images/covers/{cover_dst.name}",
                 "model_path": f"/static/models/{model_dst.name}",
-                "fragment_model_path": f"/static/models/{frag_dst.name}" if frag_dst else None,
                 "audio_key": audio_key,
                 "transform": {
                     "position": [float(px), pos_y, float(pz)],
@@ -516,7 +725,6 @@ def main() -> int:
                 "collider": collider,
                 "interact": {
                     "pickable": True,
-                    "fracturable": bool(item.get("fracturable", True)),
                     "explodable": bool(item.get("explodable", True)),
                     "movable": bool(item.get("movable", True)),
                     "click_distance": float(item["click_distance"]),

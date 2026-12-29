@@ -1,4 +1,4 @@
-"""S1 其余 4 件文物批量建模：完整 GLB + 预切碎片 GLB + 预览渲染。
+"""S1 其余 4 件文物批量建模：完整 GLB + 预览渲染。
 
 运行（可只跑其中几件）：
     "F:/develop/Blender 5.2/blender.exe" -b --python tools/blender/build_relic_batch.py
@@ -8,15 +8,13 @@
 每件文物产出：
     assets/blender/artifacts/<code>.blend
     assets/exports/<code>.glb              完整文物（单网格，原点位于几何中心）
-    assets/exports/<code>_fragments.glb    预切碎片（每片独立 mesh，坐标与完整文物同空间）
-    assets/review/artifacts/<code>_whole.png / <code>_fragments.png
+    assets/review/artifacts/<code>_whole.png
     assets/tmp/artifacts_stats.json        统计汇总（按 code 累积）
 """
 from __future__ import annotations
 
 import json
 import math
-import random
 import sys
 from pathlib import Path
 
@@ -68,12 +66,9 @@ class RelicSession:
         self.scene.unit_settings.system = "METRIC"
         self.scene.unit_settings.scale_length = 1.0
         self.col_art = ensure_collection("ARTIFACT")
-        self.col_frag = ensure_collection("FRAGMENTS")
         self.col_studio = ensure_collection("STUDIO_Preview")
         self.parts: list[bpy.types.Object] = []
-        self.mat_inner: bpy.types.Material | None = None
         self.whole: bpy.types.Object | None = None
-        self.fragments: list[bpy.types.Object] = []
 
     # ---------------- 部件创建 ----------------
     def _finish(self, mat, location, rotation, scale, smooth: bool, name: str):
@@ -84,7 +79,7 @@ class RelicSession:
             @ Matrix.Diagonal(Vector((scale[0], scale[1], scale[2], 1.0)))
         )
         obj.matrix_world = m
-        obj.data.transform(m)  # 把变换烘焙进顶点，便于后续 join / 切割
+        obj.data.transform(m)  # 把变换烘焙进顶点，便于后续 join
         obj.matrix_world = Matrix.Identity(4)
         obj.name = name
         obj.data.name = name
@@ -137,113 +132,6 @@ class RelicSession:
         self.whole = whole
         return whole
 
-    # ---------------- 切割 ----------------
-    def _bisect_half(self, src, name, plane_co, plane_no, keep_positive: bool):
-        obj = src.copy()
-        obj.data = src.data.copy()
-        obj.name = name
-        obj.data.name = name
-        move_to_collection(obj, self.col_frag)
-
-        # 找到 / 追加内层材质槽
-        inner_idx = None
-        for i, m in enumerate(obj.data.materials):
-            if m is self.mat_inner:
-                inner_idx = i
-                break
-        if inner_idx is None:
-            inner_idx = len(obj.data.materials)
-            obj.data.materials.append(self.mat_inner)
-
-        bpy.ops.object.select_all(action="DESELECT")
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.bisect(
-            plane_co=plane_co,
-            plane_no=plane_no,
-            clear_inner=keep_positive,
-            clear_outer=not keep_positive,
-            use_fill=True,
-            threshold=1e-5,
-        )
-        bpy.ops.object.mode_set(mode="OBJECT")
-
-        # 切面封口位于切割平面上：改用发光内层材质；所有碎片保持硬边
-        for poly in obj.data.polygons:
-            if abs((poly.center - plane_co).dot(plane_no)) < 3e-3:
-                poly.material_index = inner_idx
-            poly.use_smooth = False
-        obj["artifact_role"] = "fragment"
-        return obj
-
-    @staticmethod
-    def _bbox_center(obj):
-        xs = [v.co.x for v in obj.data.vertices]
-        ys = [v.co.y for v in obj.data.vertices]
-        zs = [v.co.z for v in obj.data.vertices]
-        return Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2))
-
-    @staticmethod
-    def _bbox_volume(obj):
-        xs = [v.co.x for v in obj.data.vertices]
-        ys = [v.co.y for v in obj.data.vertices]
-        zs = [v.co.z for v in obj.data.vertices]
-        return max((max(xs) - min(xs)) * (max(ys) - min(ys)) * (max(zs) - min(zs)), 1e-9)
-
-    def make_fragments(self, count: int, seed: int):
-        base = self.whole.copy()
-        base.data = self.whole.data.copy()
-        base.name = f"FRAG_{self.code}_00"
-        base.data.name = base.name
-        move_to_collection(base, self.col_frag)
-        base["artifact_role"] = "fragment"
-
-        pieces = [base]
-        rng = random.Random(seed)
-        attempts = 0
-        while len(pieces) < count and attempts < count * 14:
-            attempts += 1
-            # 每次切体积最大的碎片，保证碎片大小相对均匀
-            idx = max(range(len(pieces)), key=lambda i: self._bbox_volume(pieces[i]))
-            piece = pieces.pop(idx)
-            if len(piece.data.polygons) < 8:
-                pieces.append(piece)
-                continue
-
-            cut_ok = False
-            for _ in range(10):
-                normal = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))
-                if normal.length < 0.25:
-                    continue
-                normal.normalize()
-                center = self._bbox_center(piece)
-                center += Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03)))
-                pos = self._bisect_half(piece, piece.name + "_p", center, normal, True)
-                neg = self._bisect_half(piece, piece.name + "_n", center, normal, False)
-                if not (pos.data.polygons and neg.data.polygons):
-                    bpy.data.objects.remove(pos, do_unlink=True)
-                    bpy.data.objects.remove(neg, do_unlink=True)
-                    continue
-                if self._bbox_volume(pos) < 3e-5 or self._bbox_volume(neg) < 3e-5:
-                    bpy.data.objects.remove(pos, do_unlink=True)
-                    bpy.data.objects.remove(neg, do_unlink=True)
-                    continue
-                bpy.data.objects.remove(piece, do_unlink=True)
-                pieces.extend([pos, neg])
-                cut_ok = True
-                break
-            if not cut_ok:
-                pieces.append(piece)
-
-        pieces.sort(key=lambda o: (round(self._bbox_center(o).x, 2), round(self._bbox_center(o).z, 2)))
-        for i, obj in enumerate(pieces):
-            obj.name = f"FRAG_{self.code}_{i:02d}"
-            obj.data.name = obj.name
-        self.fragments = pieces
-        return pieces
-
     # ---------------- 摄影棚与渲染 ----------------
     def setup_studio(self, radius: float, z_floor: float):
         """与零点核心同风格的深空摄影棚：深蓝背景 + 冷主光 + 蓝轮廓 + 暖补光。"""
@@ -282,34 +170,13 @@ class RelicSession:
         self.scene.camera = cam
         return cam, cam_data
 
-    def render_previews(self, cam, cam_data, radius: float, samples_whole: int, samples_frag: int):
+    def render_previews(self, samples_whole: int):
         REVIEW_DIR.mkdir(parents=True, exist_ok=True)
         whole_png = REVIEW_DIR / f"{self.code}_whole.png"
-        frag_png = REVIEW_DIR / f"{self.code}_fragments.png"
 
         setup_cycles(self.scene, 960 if QUICK else 1280, 640 if QUICK else 960, samples=18 if QUICK else samples_whole, exposure=0.0)
         render_still(self.scene, whole_png)
-
-        # 碎片观测图：把碎片稍微散开、缩小后渲染（不改 .blend 中的位置）
-        self.whole.hide_render = True
-        self.whole.hide_set(True)
-        rng = random.Random(99)
-        for f in self.fragments:
-            f.hide_render = False
-            f.hide_set(False)
-            c = self._bbox_center(f)
-            direction = c.normalized() if c.length > 1e-4 else Vector((0, 0, 1))
-            spread = rng.uniform(0.26, 0.46)
-            f.location = direction * spread + Vector((0, 0, 0.06 + rng.uniform(-0.04, 0.08)))
-            f.scale = (0.86, 0.86, 0.86)
-
-        d = radius / 0.45
-        cam.location = Vector((1.15 * d, -4.05 * d, 1.02 * d))
-        cam_data.lens = 55.0
-        look_at_local(cam, (0.0, 0.0, 0.05))
-        setup_cycles(self.scene, 960 if QUICK else 1280, 640 if QUICK else 960, samples=14 if QUICK else samples_frag, exposure=0.0)
-        render_still(self.scene, frag_png)
-        return whole_png, frag_png
+        return whole_png
 
 
 def look_at_local(obj, target):
@@ -321,11 +188,10 @@ def mesh_tris(obj) -> int:
     return sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
 
 
-def run_relic(code: str, title: str, builder, frag_count: int, seed: int, samples_whole=56, samples_frag=36):
+def run_relic(code: str, title: str, builder, samples_whole=56):
     """构建 → 导出 → 渲染 → 统计 的完整流水线。"""
     sess = RelicSession(code, title)
-    mat_inner = builder(sess)  # builder 返回该文物的内层发光材质
-    sess.mat_inner = mat_inner
+    builder(sess)
     whole = sess.join_as_whole(f"ART_{code}_Whole")
 
     # 尺寸统计
@@ -337,25 +203,11 @@ def run_relic(code: str, title: str, builder, frag_count: int, seed: int, sample
 
     print(f"[batch] {code} built: {len(whole.data.vertices)} verts, {mesh_tris(whole)} tris, size={tuple(round(s, 3) for s in size)}")
 
-    # 预切碎片
-    fragments = sess.make_fragments(frag_count, seed)
-    print(f"[batch] {code} fragments: {len(fragments)}")
-
     # 导出 GLB
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     glb = EXPORT_DIR / f"{code}.glb"
-    frag_glb = EXPORT_DIR / f"{code}_fragments.glb"
-    whole.hide_render = False
-    whole.hide_set(False)
     export_glb(glb, [whole])
-    export_glb(frag_glb, fragments)
 
-    # 保存工程（碎片默认隐藏）
-    for f in fragments:
-        f.hide_render = True
-        f.hide_set(True)
-    whole.hide_render = False
-    whole.hide_set(False)
     BLEND_DIR.mkdir(parents=True, exist_ok=True)
     blend = BLEND_DIR / f"{code}.blend"
     bpy.context.preferences.filepaths.save_version = 0
@@ -363,7 +215,7 @@ def run_relic(code: str, title: str, builder, frag_count: int, seed: int, sample
 
     # 摄影棚与预览
     cam, cam_data = sess.setup_studio(radius, -max(size[2] / 2, radius * 0.8) - 0.04)
-    whole_png, frag_png = sess.render_previews(cam, cam_data, radius, samples_whole, samples_frag)
+    whole_png = sess.render_previews(samples_whole)
 
     stats = json.loads(STATS_FILE.read_text(encoding="utf-8")) if STATS_FILE.exists() else {}
     stats[code] = {
@@ -371,9 +223,8 @@ def run_relic(code: str, title: str, builder, frag_count: int, seed: int, sample
         "size": [round(s, 3) for s in size],
         "radius": round(radius, 3),
         "whole": {"verts": len(whole.data.vertices), "tris": mesh_tris(whole), "glb": str(glb.relative_to(ROOT)).replace("\\", "/"), "glb_bytes": glb.stat().st_size},
-        "fragments": {"count": len(fragments), "tris_total": sum(mesh_tris(f) for f in fragments), "glb": str(frag_glb.relative_to(ROOT)).replace("\\", "/"), "glb_bytes": frag_glb.stat().st_size},
         "blend_bytes": blend.stat().st_size,
-        "previews": [str(whole_png.relative_to(ROOT)).replace("\\", "/"), str(frag_png.relative_to(ROOT)).replace("\\", "/")],
+        "previews": [str(whole_png.relative_to(ROOT)).replace("\\", "/")],
     }
     STATS_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATS_FILE.write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -388,7 +239,6 @@ def build_halo_archive(sess: RelicSession):
     mat_bronze = make_material("MAT_Dial_Bronze", base=(0.42, 0.28, 0.13, 1.0), metallic=0.9, roughness=0.28)
     mat_steel = make_material("MAT_Dial_Steel", base=(0.07, 0.09, 0.13, 1.0), metallic=0.85, roughness=0.3)
     mat_amber = make_material("MAT_Dial_AmberGlow", base=(0.25, 0.14, 0.04, 1.0), emission=(1.0, 0.55, 0.15), emission_strength=1.15, metallic=0.1, roughness=0.25)
-    mat_inner = make_material("MAT_Dial_FragmentInner", base=(0.55, 0.33, 0.12, 1.0), emission=(1.0, 0.62, 0.24), emission_strength=1.25, roughness=0.3)
 
     # 外环（竖直，面向 -Y 相机）
     sess.torus(mat_bronze, 0.42, 0.04, rot=RX90, name="Dial_OuterRing", seg=(64, 16))
@@ -409,7 +259,6 @@ def build_halo_archive(sess: RelicSession):
         sess.cube(mat_bronze, (0.075, 0.085, 0.115), loc=(math.cos(a) * 0.42, 0, math.sin(a) * 0.42), rot=(0, -a, 0), name=f"Dial_Marker_{k}")
     # 顶部小挂环
     sess.torus(mat_bronze, 0.05, 0.016, loc=(0, 0, 0.485), rot=RX90, name="Dial_Crown")
-    return mat_inner
 
 
 # ==========================================================================
@@ -420,7 +269,6 @@ def build_curvature_gyro(sess: RelicSession):
     mat_titan = make_material("MAT_Gyro_Titanium", base=(0.42, 0.5, 0.6, 1.0), metallic=0.9, roughness=0.22, coat=0.3)
     mat_midnight = make_material("MAT_Gyro_Midnight", base=(0.05, 0.06, 0.1, 1.0), metallic=0.8, roughness=0.3)
     mat_violet = make_material("MAT_Gyro_VioletGlow", base=(0.16, 0.08, 0.3, 1.0), emission=(0.55, 0.32, 1.0), emission_strength=1.25, metallic=0.05, roughness=0.24)
-    mat_inner = make_material("MAT_Gyro_FragmentInner", base=(0.3, 0.2, 0.55, 1.0), emission=(0.68, 0.45, 1.0), emission_strength=1.25, roughness=0.3)
 
     # 环 A：XZ 平面（正对相机）
     sess.torus(mat_titan, 0.36, 0.026, rot=RX90, name="Gyro_RingA", seg=(64, 14))
@@ -438,7 +286,6 @@ def build_curvature_gyro(sess: RelicSession):
     for k in range(4):
         a = math.radians(k * 90)
         sess.ico(mat_violet, 0.032, subdiv=1, loc=(math.cos(a) * 0.36, 0, math.sin(a) * 0.36), name=f"Gyro_Node_{k}")
-    return mat_inner
 
 
 # ==========================================================================
@@ -449,7 +296,6 @@ def build_prism_obelisk(sess: RelicSession):
     mat_prism = make_material("MAT_Prism_Crystal", base=(0.08, 0.05, 0.2, 1.0), metallic=0.3, roughness=0.08, emission=(0.45, 0.22, 0.95), emission_strength=0.22, coat=0.9)
     mat_gold = make_material("MAT_Prism_GoldTrim", base=(0.48, 0.34, 0.12, 1.0), metallic=0.9, roughness=0.25)
     mat_magenta = make_material("MAT_Prism_MagentaGlow", base=(0.3, 0.08, 0.25, 1.0), emission=(1.0, 0.3, 0.8), emission_strength=1.15, metallic=0.05, roughness=0.25)
-    mat_inner = make_material("MAT_Prism_FragmentInner", base=(0.36, 0.24, 0.6, 1.0), emission=(0.78, 0.45, 1.0), emission_strength=1.25, roughness=0.3)
 
     # 主碑体：六棱锥台
     sess.cone(mat_prism, 0.2, 0.055, 0.78, verts=6, loc=(0, 0, 0.10), rot=(0, 0, math.radians(30)), name="Obelisk_Body")
@@ -463,7 +309,6 @@ def build_prism_obelisk(sess: RelicSession):
     sess.ico(mat_prism, 0.06, subdiv=1, loc=(-0.3, 0.02, 0.18), rot=(0.2, 0.3, 0.5), scale=(0.6, 0.6, 1.25), name="Obelisk_ShardA")
     sess.ico(mat_magenta, 0.048, subdiv=1, loc=(0.29, -0.02, 0.3), rot=(-0.3, 0.4, 0.2), scale=(0.6, 0.6, 1.3), name="Obelisk_ShardB")
     sess.ico(mat_prism, 0.04, subdiv=1, loc=(0.07, 0.03, 0.55), rot=(0.5, 0.1, 0.3), scale=(0.6, 0.6, 1.2), name="Obelisk_ShardC")
-    return mat_inner
 
 
 # ==========================================================================
@@ -474,7 +319,6 @@ def build_gravity_anchor(sess: RelicSession):
     mat_iron = make_material("MAT_Anchor_Iron", base=(0.03, 0.04, 0.06, 1.0), metallic=0.85, roughness=0.32)
     mat_brass = make_material("MAT_Anchor_Brass", base=(0.5, 0.36, 0.15, 1.0), metallic=0.9, roughness=0.24)
     mat_emerald = make_material("MAT_Anchor_EmeraldGlow", base=(0.03, 0.2, 0.14, 1.0), emission=(0.18, 1.0, 0.72), emission_strength=1.3, metallic=0.05, roughness=0.24)
-    mat_inner = make_material("MAT_Anchor_FragmentInner", base=(0.12, 0.4, 0.32, 1.0), emission=(0.35, 1.0, 0.8), emission_strength=1.25, roughness=0.3)
 
     tilt = math.radians(14)
     # 主环（略微倾斜）
@@ -496,22 +340,21 @@ def build_gravity_anchor(sess: RelicSession):
     # 顶部提环帽
     sess.cone(mat_brass, 0.085, 0.02, 0.13, verts=16, loc=(0, 0, 0.24), name="Anchor_CapTop")
     sess.torus(mat_brass, 0.055, 0.018, loc=(0, 0, 0.33), rot=RX90, name="Anchor_Handle", seg=(40, 10))
-    return mat_inner
 
 
 # ==========================================================================
 # 执行
 # ==========================================================================
 JOBS = [
-    ("R02_halo_archive", "环启星盘", build_halo_archive, 16, 20260201),
-    ("R03_curvature_gyro", "曲率仪·三环", build_curvature_gyro, 16, 20260302),
-    ("R04_prism_obelisk", "棱镜碑", build_prism_obelisk, 18, 20260403),
-    ("R05_gravity_anchor", "引力锚", build_gravity_anchor, 16, 20260504),
+    ("R02_halo_archive", "环启星盘", build_halo_archive),
+    ("R03_curvature_gyro", "曲率仪·三环", build_curvature_gyro),
+    ("R04_prism_obelisk", "棱镜碑", build_prism_obelisk),
+    ("R05_gravity_anchor", "引力锚", build_gravity_anchor),
 ]
 
-for code, title, builder, frag_n, seed in JOBS:
+for code, title, builder in JOBS:
     if ONLY and not any(code.startswith(prefix) for prefix in ONLY):
         continue
-    run_relic(code, title, builder, frag_n, seed)
+    run_relic(code, title, builder)
 
 print("[batch] ALL DONE")

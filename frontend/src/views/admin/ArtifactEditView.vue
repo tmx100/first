@@ -107,7 +107,7 @@
             <div class="sub-head">
               <div>
                 <strong>碰撞盒（可选）</strong>
-                <p class="text-faint small">启用后，玩家与未拾取的文物进行 AABB 碰撞阻挡，避免穿模；同样用于碎片落地。</p>
+                <p class="text-faint small">启用后，玩家与未拾取的文物进行 AABB 碰撞阻挡，避免穿模。</p>
               </div>
               <el-switch v-model="form.collider_enabled" />
             </div>
@@ -135,10 +135,6 @@
               <label class="check-line">
                 <el-switch v-model="form.pickable" />
                 <span>可点击 / 可拾取</span>
-              </label>
-              <label class="check-line">
-                <el-switch v-model="form.fracturable" />
-                <span>可破坏（显示“破坏”按钮）</span>
               </label>
               <label class="check-line">
                 <el-switch v-model="form.explodable" />
@@ -185,27 +181,6 @@
               {{ form.model_path ? '重新上传主模型' : '上传主模型 (.glb)' }}
             </el-button>
             <el-progress v-if="uploadingKey === 'model'" :percentage="uploadPercent" :stroke-width="6" class="progress" />
-          </div>
-
-          <!-- 预切碎片模型 -->
-          <div class="asset-card glass-soft">
-            <div class="asset-title">
-              <span class="asset-icon violet"><el-icon><MagicStick /></el-icon></span>
-              <div>
-                <strong>预切碎片 GLB <small>（可选）</small></strong>
-                <p class="text-faint small">由 Blender 预先切分好的碎片模型，破坏时优先使用；不传则使用 three-pinata 实时 Voronoi 碎裂</p>
-              </div>
-            </div>
-            <div v-if="form.fragment_model_path" class="file-chip">
-              <el-icon><Document /></el-icon>
-              <span class="mono ellipsis" :title="form.fragment_model_path">{{ baseName(form.fragment_model_path) }}</span>
-              <el-button text size="small" type="danger" @click="form.fragment_model_path = ''">移除</el-button>
-            </div>
-            <input ref="fragmentInput" type="file" accept=".glb" hidden @change="(e) => onPickFile(e, 'fragment')" />
-            <el-button class="upload-btn" :icon="UploadFilled" :loading="uploadingKey === 'fragment'" @click="fragmentInput?.click()">
-              {{ form.fragment_model_path ? '重新上传碎片模型' : '上传碎片模型 (.glb)' }}
-            </el-button>
-            <el-progress v-if="uploadingKey === 'fragment'" :percentage="uploadPercent" :stroke-width="6" class="progress" />
           </div>
 
           <!-- 封面图 -->
@@ -280,12 +255,12 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { Box, Check, Document, MagicStick, Picture, UploadFilled } from '@element-plus/icons-vue'
+import { Box, Check, Document, Picture, UploadFilled } from '@element-plus/icons-vue'
 import { adminArtifactApi, adminAudioApi, adminUploadApi } from '../../api'
 import type { ArtifactInfo, ArtifactPayload, AudioInfo } from '../../types'
 import { formatDuration } from '../../utils/format'
 
-type UploadKey = 'model' | 'fragment' | 'cover'
+type UploadKey = 'model' | 'cover'
 
 const route = useRoute()
 const router = useRouter()
@@ -312,7 +287,6 @@ const form = reactive({
   summary: '',
   description: '',
   model_path: '',
-  fragment_model_path: '',
   cover_image_path: '',
   coverPreview: '',
   audio_id: null as number | null,
@@ -323,7 +297,6 @@ const form = reactive({
   collider_size: [1, 1, 1] as [number, number, number],
   collider_offset: [0, 0, 0] as [number, number, number],
   pickable: true,
-  fracturable: true,
   explodable: true,
   movable: true,
   click_distance: 5,
@@ -344,7 +317,6 @@ const coverPreviewUrl = computed(() => form.coverPreview || form.cover_image_pat
 
 // ---------------- 上传 ----------------
 const modelInput = ref<HTMLInputElement>()
-const fragmentInput = ref<HTMLInputElement>()
 const coverInput = ref<HTMLInputElement>()
 const uploadingKey = ref<UploadKey | null>(null)
 const uploadPercent = ref(0)
@@ -392,9 +364,8 @@ async function onPickFile(e: Event, kind: UploadKey) {
       ElMessage.success(`封面已上传（${res.width}×${res.height}）`)
     } else {
       const res = await adminUploadApi.model(file, (p) => (uploadPercent.value = p))
-      if (kind === 'model') form.model_path = res.path
-      else form.fragment_model_path = res.path
-      ElMessage.success(kind === 'model' ? '主模型上传成功' : '碎片模型上传成功')
+      form.model_path = res.path
+      ElMessage.success('主模型上传成功')
     }
   } catch (err) {
     ElMessage.error((err as Error).message || '上传失败')
@@ -437,7 +408,6 @@ function fillForm(a: ArtifactInfo) {
   form.summary = a.summary
   form.description = a.description
   form.model_path = a.model_path
-  form.fragment_model_path = a.fragment_model_path || ''
   form.cover_image_path = a.cover_image_path || ''
   form.coverPreview = a.cover_url || ''
   form.audio_id = a.audio_id
@@ -452,7 +422,6 @@ function fillForm(a: ArtifactInfo) {
     form.collider_enabled = false
   }
   form.pickable = a.interact.pickable
-  form.fracturable = a.interact.fracturable
   form.explodable = a.interact.explodable !== false
   form.movable = a.interact.movable !== false
   form.click_distance = a.interact.click_distance
@@ -490,7 +459,6 @@ function buildPayload(): ArtifactPayload {
     description: form.description,
     cover_image_path: form.cover_image_path || null,
     model_path: form.model_path,
-    fragment_model_path: form.fragment_model_path || null,
     audio_id: form.audio_id ?? null,
     transform: {
       position: [...form.position],
@@ -502,7 +470,6 @@ function buildPayload(): ArtifactPayload {
       : null,
     interact: {
       pickable: form.pickable,
-      fracturable: form.fracturable,
       explodable: form.explodable,
       movable: form.movable,
       click_distance: Number(form.click_distance),
@@ -750,10 +717,6 @@ onMounted(async () => {
   color: var(--srh-accent);
   background: rgba(70, 200, 255, 0.12);
   font-size: 16px;
-}
-.asset-icon.violet {
-  color: #b3a0ff;
-  background: rgba(164, 140, 255, 0.14);
 }
 .asset-icon.amber {
   color: var(--srh-warm);

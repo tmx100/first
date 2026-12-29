@@ -98,7 +98,6 @@ def seed_database() -> bool:
             artifact.description = payload.description
             artifact.cover_image_path = payload.cover_image_path
             artifact.model_path = payload.model_path
-            artifact.fragment_model_path = payload.fragment_model_path
             artifact.audio_id = payload.audio_id
             artifact.position_x, artifact.position_y, artifact.position_z = payload.transform.position
             artifact.rotation_x, artifact.rotation_y, artifact.rotation_z = payload.transform.rotation

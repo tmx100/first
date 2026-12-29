@@ -100,7 +100,6 @@ class Artifact(Base, TimestampMixin):
 
     cover_image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     model_path: Mapped[str] = mapped_column(String(255), nullable=False)
-    fragment_model_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     audio_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("audios.id", ondelete="SET NULL"), nullable=True, index=True
@@ -117,7 +116,7 @@ class Artifact(Base, TimestampMixin):
 
     # {"size":[x,y,z], "offset":[x,y,z]}；为空时前端按模型包围盒自动生成
     collider_config: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
-    # {"pickable":true,"fracturable":true,"explodable":true,"movable":true,"click_distance":5}
+    # {"pickable":true,"explodable":true,"movable":true,"click_distance":5}
     interact_config: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
     status: Mapped[int] = mapped_column(Integer, nullable=False, default=1)  # 1 上架 / 0 下架

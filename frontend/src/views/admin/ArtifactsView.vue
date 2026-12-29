@@ -81,7 +81,6 @@
           <template #default="{ row }">
             <div class="cell-main">
               <span class="mono ellipsis small">{{ fileName(row.model_path) }}</span>
-              <span class="sub">{{ row.fragment_model_url ? '含预切碎片 GLB' : '实时碎裂（无碎片 GLB）' }}</span>
             </div>
           </template>
         </el-table-column>

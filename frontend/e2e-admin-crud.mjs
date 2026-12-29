@@ -62,11 +62,8 @@ try {
   const fileInputs = page.locator('input[type=file]')
   await fileInputs.nth(0).setInputFiles(resolve(ROOT, 'assets/exports/R04_prism_obelisk.glb'))
   await page.waitForFunction(() => document.querySelectorAll('.file-chip').length >= 1, null, { timeout: 30000 })
-  // 上传碎片模型（第二个 file input）
-  await fileInputs.nth(1).setInputFiles(resolve(ROOT, 'assets/exports/R04_prism_obelisk_fragments.glb'))
-  await page.waitForFunction(() => document.querySelectorAll('.file-chip').length >= 2, null, { timeout: 30000 })
-  // 上传封面（第三个 file input）
-  await fileInputs.nth(2).setInputFiles(resolve(ROOT, 'assets/review/artifacts/R04_prism_obelisk_whole.png'))
+  // 上传封面（第二个 file input）
+  await fileInputs.nth(1).setInputFiles(resolve(ROOT, 'assets/review/artifacts/R04_prism_obelisk_whole.png'))
   await page.waitForSelector('.cover-preview', { timeout: 30000 })
   await page.waitForTimeout(500)
   await page.screenshot({ path: resolve(OUT, '21_admin_new_filled.png') })

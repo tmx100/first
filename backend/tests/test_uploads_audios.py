@@ -56,7 +56,7 @@ def test_upload_model_and_bind_to_artifact(client, admin_headers, tmp_static):
         "name": "上传模型文物",
         "model_path": data["path"],
         "transform": {"position": [0, 1, 0], "rotation": [0, 0, 0], "scale": 1.0},
-        "interact": {"pickable": True, "fracturable": True, "click_distance": 5.0},
+        "interact": {"pickable": True, "click_distance": 5.0},
     }
     created = client.post(f"{API}/admin/artifacts", headers=admin_headers, json=payload)
     assert created.status_code == 201, created.text
@@ -122,7 +122,7 @@ def test_upload_image_converts_to_webp(client, admin_headers, tmp_static):
         "model_path": "/static/models/artifacts/core.glb",
         "cover_image_path": data["path"],
         "transform": {"position": [0, 1, 0], "rotation": [0, 0, 0], "scale": 1.0},
-        "interact": {"pickable": True, "fracturable": True, "click_distance": 5.0},
+        "interact": {"pickable": True, "click_distance": 5.0},
     }
     created = client.post(f"{API}/admin/artifacts", headers=admin_headers, json=payload)
     assert created.status_code == 201
@@ -214,7 +214,7 @@ def test_upload_audio_and_validation(client, admin_headers, tmp_static):
         "model_path": "/static/models/artifacts/core.glb",
         "audio_id": data["id"],
         "transform": {"position": [0, 1, 0], "rotation": [0, 0, 0], "scale": 1.0},
-        "interact": {"pickable": True, "fracturable": True, "click_distance": 5.0},
+        "interact": {"pickable": True, "click_distance": 5.0},
     }
     art = client.post(f"{API}/admin/artifacts", headers=admin_headers, json=payload)
     assert art.status_code == 201, art.text

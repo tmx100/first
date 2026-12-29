@@ -178,12 +178,6 @@ def validate_model_path(path: str | None, *, required: bool = True) -> None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "模型文件不存在，请重新上传")
 
 
-def validate_fragment_model_path(path: str | None) -> None:
-    if path is None:
-        return
-    validate_model_path(path, required=False)
-
-
 def validate_cover_path(path: str | None) -> None:
     if path is None:
         return

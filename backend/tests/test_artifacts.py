@@ -16,11 +16,10 @@ def make_payload(code: str, **overrides) -> dict:
         "description": "用于自动化测试的文物详细介绍。",
         "cover_image_path": None,
         "model_path": CORE_MODEL,
-        "fragment_model_path": None,
         "audio_id": None,
         "transform": {"position": [0.0, 1.2, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": 1.0},
         "collider": None,
-        "interact": {"pickable": True, "fracturable": True, "click_distance": 5.0},
+        "interact": {"pickable": True, "click_distance": 5.0},
         "status": 1,
         "sort_order": 10,
     }
@@ -69,7 +68,6 @@ def test_scene_contract_and_seed_data(client, admin_headers, user_headers):
     core = _find_artifact(client, admin_headers, "S1-CORE")
     in_scene = next(a for a in scene["artifacts"] if a["id"] == core["id"])
     assert in_scene["model_url"] == CORE_MODEL
-    assert in_scene["fragment_model_url"] == "/static/models/artifacts/core_fragments.glb"
     assert in_scene["audio"]["name"] == "零点核心讲解"
     assert set(in_scene["audio"].keys()) == {"id", "name", "url", "duration_sec"}  # 展厅不暴露后台字段
     assert in_scene["transform"]["position"] == [0.0, 1.75, 2.5]
@@ -95,7 +93,7 @@ def test_admin_artifact_crud_lifecycle(client, admin_headers):
     assert created["audio"] is None
     assert created["status"] == 1
     assert created["transform"]["position"] == [0.0, 1.2, 0.0]
-    assert created["interact"] == {"pickable": True, "fracturable": True, "explodable": True, "movable": True, "click_distance": 5.0}
+    assert created["interact"] == {"pickable": True, "explodable": True, "movable": True, "click_distance": 5.0}
 
     # 新文物立即出现在展厅场景中，场景版本号随数据变化
     assert aid in _scene_ids(client, admin_headers)
@@ -120,11 +118,10 @@ def test_admin_artifact_crud_lifecycle(client, admin_headers):
         summary="更新后的摘要",
         description="更新后的详细介绍",
         cover_image_path="/static/images/core.webp",
-        fragment_model_path="/static/models/artifacts/core_fragments.glb",
         audio_id=core_audio["id"],
         transform={"position": [1.0, 2.0, 3.0], "rotation": [0.0, 45.0, 0.0], "scale": 1.5},
         collider={"size": [1.0, 1.2, 1.0], "offset": [0.0, 0.6, 0.0]},
-        interact={"pickable": False, "fracturable": False, "click_distance": 3.5},
+        interact={"pickable": False, "click_distance": 3.5},
         sort_order=5,
     )
     updated = client.put(f"{API}/admin/artifacts/{aid}", headers=admin_headers, json=update_payload)
@@ -135,14 +132,13 @@ def test_admin_artifact_crud_lifecycle(client, admin_headers):
     assert data["audio"]["id"] == core_audio["id"]
     assert data["transform"] == {"position": [1.0, 2.0, 3.0], "rotation": [0.0, 45.0, 0.0], "scale": 1.5}
     assert data["collider"] == {"size": [1.0, 1.2, 1.0], "offset": [0.0, 0.6, 0.0]}
-    assert data["interact"] == {"pickable": False, "fracturable": False, "explodable": True, "movable": True, "click_distance": 3.5}
+    assert data["interact"] == {"pickable": False, "explodable": True, "movable": True, "click_distance": 3.5}
     assert data["sort_order"] == 5
 
     # 展厅同步到更新后的数据
     scene_item = next(a for a in _scene(client, admin_headers)["artifacts"] if a["id"] == aid)
     assert scene_item["name"] == "零点核心·改"
     assert scene_item["audio"]["url"] == "/static/audio/core.mp3"
-    assert scene_item["fragment_model_url"] == "/static/models/artifacts/core_fragments.glb"
     assert scene_item["interact"]["pickable"] is False
 
     # --- 上下架 ---
@@ -209,8 +205,6 @@ def test_create_artifact_rejects_bad_paths_and_references(client, admin_headers)
     expect_400("model_path", "/static/audio/guide.mp3", f"{base}P2")
     expect_400("model_path", "/static/models/artifacts/missing.glb", f"{base}P3")
     expect_400("model_path", "/static/models/artifacts/core.obj", f"{base}P4")
-    expect_400("fragment_model_path", "/static/models/../core.glb", f"{base}P5")
-    expect_400("fragment_model_path", "/static/models/artifacts/nope.glb", f"{base}P6")
     expect_400("cover_image_path", "/static/images/missing.webp", f"{base}P7")
     expect_400("cover_image_path", "/static/images/core.gif", f"{base}P8")
     expect_400("cover_image_path", "/static/models/hall.glb", f"{base}P9")
@@ -222,11 +216,10 @@ def test_create_artifact_rejects_bad_paths_and_references(client, admin_headers)
     ok_empty = client.post(
         f"{API}/admin/artifacts",
         headers=admin_headers,
-        json=make_payload(f"{base}OK", cover_image_path="", fragment_model_path=""),
+        json=make_payload(f"{base}OK", cover_image_path=""),
     )
     assert ok_empty.status_code == 201
     assert ok_empty.json()["data"]["cover_url"] is None
-    assert ok_empty.json()["data"]["fragment_model_url"] is None
     client.delete(f"{API}/admin/artifacts/{ok_empty.json()['data']['id']}", headers=admin_headers)
 
     # 字段格式校验 → 422
@@ -249,7 +242,7 @@ def test_create_artifact_rejects_bad_paths_and_references(client, admin_headers)
     assert client.post(
         f"{API}/admin/artifacts",
         headers=admin_headers,
-        json=make_payload(f"{base}V4", interact={"pickable": True, "fracturable": True, "click_distance": 99}),
+        json=make_payload(f"{base}V4", interact={"pickable": True, "click_distance": 99}),
     ).status_code == 422
 
 

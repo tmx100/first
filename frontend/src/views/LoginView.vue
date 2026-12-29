@@ -28,7 +28,7 @@
         <p class="brand-sub">中国港口历史 · 海洋文明叙事展厅</p>
         <p class="brand-desc">
           在环形浮雕长墙的展厅里，自由漫游、细看每一件诉说中国港口故事的文物。<br />
-          选中文物可聆听讲解，按下 <kbd>F</kbd> 将其抬离展台拖拽把玩，也可以亲手击碎它，再一键复原。
+          选中文物可聆听讲解，按下 <kbd>F</kbd> 将其抬离展台拖拽把玩，按 <kbd>E</kbd> 还可展开结构分解细看。
         </p>
         <ul class="feature-list">
           <li>
@@ -41,8 +41,8 @@
           <li>
             <span class="dot amber"></span>
             <div>
-              <strong>拾取 · 碎裂 · 重置</strong>
-              <span>预切碎片与 three-pinata 实时 Voronoi 碎裂双路径</span>
+              <strong>拾取 · 分解 · 重置</strong>
+              <span>可拾取移动、结构分解查看，一键重置复原</span>
             </div>
           </li>
           <li>
@@ -121,7 +121,7 @@
         </el-form>
 
         <p class="panel-foot text-faint">
-          登录即表示遵守展厅参观守则：爱护文物，破碎后记得重置。
+          登录即表示遵守展厅参观守则：爱护展品，文明参观。
         </p>
       </section>
     </div>
